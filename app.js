@@ -28,8 +28,8 @@ const K="compras-v1";
 const COL=["#C1857B", "#C1957B", "#C1A67B", "#C1B77B", "#BAC17B", "#AAC17B", "#99C17B", "#88C17B", "#7BC17F", "#7BC190", "#7BC1A0", "#7BC1B1", "#7BC0C1", "#7BAFC1", "#7B9FC1", "#7B8EC1", "#7B7DC1", "#8A7BC1", "#9B7BC1", "#AC7BC1", "#BC7BC1", "#C17BB5", "#C17BA4", "#C17B93", "#C17B83"];
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.lists)S={lists:[],hist:[]};
-S.hist=S.hist||[];S.theme=S.theme||"auto";S.view=S.view||"home";S.open=null;S.rp=S.rp||"r";S.yr=new Date().getFullYear();S.mb=S.mb||{};S.cfg=Object.assign({blur:true,autocat:true,sugg:true,store:"",budget:0,start:"",end:"",cur:"EUR",tr:0},S.cfg||{});
-if(!S.cfg.trd){S.cfg.tr=0;S.cfg.trd=1}
+S.hist=S.hist||[];S.theme=S.theme||"auto";S.view=S.view||"home";S.open=null;S.rp=S.rp||"r";S.yr=new Date().getFullYear();S.mb=S.mb||{};S.cfg=Object.assign({blur:true,autocat:true,sugg:true,store:"",budget:0,start:"",end:"",cur:"EUR",tr:25},S.cfg||{});
+if(S.cfg.trd!==2){S.cfg.tr=25;S.cfg.trd=2}
 const _d=new Date(),_k=_d.getFullYear()+"-"+String(_d.getMonth()+1).padStart(2,"0");
 if(!S.cfg.budget&&S.mb[_k])S.cfg.budget=S.mb[_k];
 if(S.theme==="auto")S.theme=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";

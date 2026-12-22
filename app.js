@@ -258,8 +258,8 @@ function fitLists(){const v=$("v-lists");document.documentElement.style.overflow
 }
 function fitHome(){const v=$("v-home");if(v.hidden)return;let z=1.6;v.style.zoom=z;
  while(z>0.7&&document.documentElement.scrollHeight>window.innerHeight+1){z=Math.round((z-0.05)*100)/100;v.style.zoom=z}}
-function fitSet(){const v=$("v-set");if(v.hidden)return;
- v.style.zoom=1;let z=1;while(z>.7&&document.documentElement.scrollHeight>window.innerHeight+1){z=Math.round((z-.02)*100)/100;v.style.zoom=z}
+function fitSet(){const v=$("v-set");if(v.hidden)return;const ks=[...v.children].filter(e=>!e.classList.contains("hb")),zz=z=>ks.forEach(e=>e.style.zoom=z);
+ zz(1);let z=1;while(z>.6&&document.documentElement.scrollHeight>window.innerHeight+1){z=Math.round((z-.02)*100)/100;zz(z)}
  document.documentElement.style.overflow=document.documentElement.scrollHeight<=window.innerHeight+1?"hidden":""}
 function fitDet(){const v=$("v-det");if(v.hidden||v.classList.contains("items"))return;const f=$("fixdet");f.style.zoom=1;
  const hf=f.getBoundingClientRect().height,avail=v.getBoundingClientRect().height-8-($("ih").offsetHeight+14);
@@ -335,10 +335,77 @@ $("pn").addEventListener("input",()=>showSg(false));
 $("pn").addEventListener("focus",()=>showSg(true));
 ["pn","pp","pm"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")add()}));
 $("pad").onclick=add;$("pcl").onclick=clearDraft;
+/*BC-START*/
+const EL=["3211","2221","2122","1411","1132","1231","1114","1312","1213","3112"],EG=EL.map(s=>[...s].reverse().join("")),
+ EP=["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+function eanOK(s){let a=0;for(let i=0;i<s.length-1;i++)a+=+s[i]*(((s.length-i)%2===0)?3:1);return (10-a%10)%10===+s[s.length-1]}
+function eanDig(r,i,sets){let T=r[i]+r[i+1]+r[i+2]+r[i+3];if(!T)return null;const n=[0,1,2,3].map(k=>r[i+k]*7/T);let best=null,be=1e9;
+ for(const [name,tab] of sets)for(let d=0;d<10;d++){let e=0;for(let k=0;k<4;k++){const x=n[k]-(+tab[d][k]);e+=x*x}if(e<be){be=e;best=[name,d]}}
+ return be<1.3?best:null}
+function eanRuns(r){const out=[];
+ for(let s=0;s+59<=r.length;s+=2){
+  const g=(r[s]+r[s+1]+r[s+2])/3;if(!g||Math.abs(r[s]-g)>g*.6||Math.abs(r[s+1]-g)>g*.6||Math.abs(r[s+2]-g)>g*.6)continue;
+  let ok=1,par="",dg="";
+  for(let k=0;k<6&&ok;k++){const x=eanDig(r,s+3+k*4,[["L",EL],["G",EG]]);if(!x)ok=0;else{par+=x[0];dg+=x[1]}}
+  if(!ok)continue;const m=r.slice(s+27,s+32);if(m.some(v=>Math.abs(v-g)>g*.8))continue;
+  let rg="";for(let k=0;k<6&&ok;k++){const x=eanDig(r,s+32+k*4,[["R",EL]]);if(!x)ok=0;else rg+=x[1]}
+  if(!ok)continue;const f=EP.indexOf(par);if(f<0)continue;const c=f+dg+rg;if(eanOK(c))return c}
+ for(let s=0;s+43<=r.length;s+=2){
+  const g=(r[s]+r[s+1]+r[s+2])/3;if(!g||Math.abs(r[s]-g)>g*.6||Math.abs(r[s+1]-g)>g*.6||Math.abs(r[s+2]-g)>g*.6)continue;
+  let ok=1,dg="";for(let k=0;k<4&&ok;k++){const x=eanDig(r,s+3+k*4,[["L",EL]]);if(!x)ok=0;else dg+=x[1]}
+  if(!ok)continue;let rg="";for(let k=0;k<4&&ok;k++){const x=eanDig(r,s+3+16+5+k*4,[["R",EL]]);if(!x)ok=0;else rg+=x[1]}
+  if(!ok)continue;const c=dg+rg;if(eanOK(c))return c}
+ return null}
+function eanRow(g,w){let sm=new Float32Array(w);for(let i=0;i<w;i++){let a=0,n=0;for(let k=-1;k<=1;k++){const j=i+k;if(j>=0&&j<w){a+=g[j];n++}}sm[i]=a/n}
+ const B=8,nb=Math.ceil(w/B),mn=new Float32Array(nb).fill(255),mx=new Float32Array(nb);
+ for(let i=0;i<w;i++){const k=(i/B)|0;if(sm[i]<mn[k])mn[k]=sm[i];if(sm[i]>mx[k])mx[k]=sm[i]}
+ const bits=new Uint8Array(w),R=10;
+ for(let i=0;i<w;i++){const k=(i/B)|0;let lo=255,hi=0;for(let j=Math.max(0,k-R);j<=Math.min(nb-1,k+R);j++){if(mn[j]<lo)lo=mn[j];if(mx[j]>hi)hi=mx[j]}
+  bits[i]=(hi-lo>40&&sm[i]<(lo+hi)/2)?1:0}
+ const r=[];let cur=bits[0],n=0,first=cur;for(let i=0;i<w;i++){if(bits[i]===cur)n++;else{r.push(n);cur=bits[i];n=1}}r.push(n);
+ let ru=r;if(first===0)ru=r.slice(1);if(ru.length%2===0)ru=ru.slice(0,-1);
+ return eanRuns(ru)||eanRuns(ru.slice().reverse())}
+function eanFrame(data,w,h){const rows=[.5,.46,.54,.42,.58,.38,.62,.34,.66,.3,.7,.26,.74];
+ for(const f of rows){const y=Math.floor(h*f),g=new Float32Array(w);for(let x=0;x<w;x++){const p=(y*w+x)*4;g[x]=data[p]*.299+data[p+1]*.587+data[p+2]*.114}const c=eanRow(g,w);if(c)return c}return null}
+/*BC-END*/
+let scS=null,scTm=0,scPrev="",scLast="",scLastT=0,scBusy=false,scPend="",scDet=null;
+const scc=document.createElement("canvas"),sctx=scc.getContext("2d",{willReadFrequently:true});
+async function openScan(){if(!cur())return;const d=$("dsc");$("scnf").hidden=true;$("sci").value="";scPrev="";scLast="";scPend="";scBusy=false;$("scm").textContent="A abrir a câmara…";d.showModal();
+ try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+  scS=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
+  const v=$("scv");v.srcObject=scS;await v.play();$("scm").textContent="Aponta para o código de barras.";
+  scDet=null;if("BarcodeDetector" in window){try{scDet=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]})}catch(e){}}
+  scTick()}catch(e){$("scm").textContent="Não foi possível abrir a câmara. Escreve o código abaixo."}}
+function closeScan(){clearTimeout(scTm);if(scS){scS.getTracks().forEach(x=>x.stop());scS=null}$("scv").srcObject=null;if($("dsc").open)$("dsc").close();render()}
+async function scTick(){if(!scS)return;const v=$("scv");let code=null;
+ try{if(v.readyState>=2&&v.videoWidth){if(scDet){const r=await scDet.detect(v);if(r.length)code=r[0].rawValue}
+  else{const w=640,h=Math.round(w*v.videoHeight/v.videoWidth)||480;scc.width=w;scc.height=h;sctx.drawImage(v,0,0,w,h);code=eanFrame(sctx.getImageData(0,0,w,h).data,w,h);
+   if(code){if(code!==scPrev){scPrev=code;code=null}}else scPrev=""}}}catch(e){}
+ if(code&&!scBusy)await scGot(code);
+ scTm=setTimeout(scTick,code?900:140)}
+async function scLook(code){try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);
+ const r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+code+".json?fields=product_name,product_name_pt,generic_name_pt,brands",{signal:c.signal});clearTimeout(tm);
+ if(!r.ok)return null;const j=await r.json();if(j.status!==1||!j.product)return null;const q=j.product,n=(q.product_name_pt||q.product_name||q.generic_name_pt||"").trim();if(!n)return null;
+ return{n:n.slice(0,60),b:(q.brands||"").split(",")[0].trim().slice(0,40)}}catch(e){return null}}
+function scAdd(code,p){const L=cur();if(!L)return;S.bc=S.bc||{};S.bc[code]=p;
+ const it=L.items.find(i=>i.bc===code&&!i.d);
+ if(it)it.q=Math.min(99,it.q+1);else L.items.push({id:Date.now()+Math.random(),t:p.n,c:cat0(p.n,L),d:false,p:lp(norm(p.n)),q:1,m:p.b||"",bc:code});
+ if(!S.hist.some(h=>norm(h)===norm(p.n)))S.hist=[p.n,...S.hist].slice(0,60);
+ save();$("scm").textContent="✓ "+p.n+" adicionado. Podes ler o seguinte.";$("scnf").hidden=true;scPend=""}
+async function scGot(code){if(/^\d{12}$/.test(code))code="0"+code;if(code===scLast&&Date.now()-scLastT<4000)return;scLast=code;scLastT=Date.now();scBusy=true;
+ $("scm").textContent="Código "+code+". A procurar o produto…";S.bc=S.bc||{};
+ let p=S.bc[code]||await scLook(code);
+ if(p&&p.n)scAdd(code,p);
+ else{scPend=code;$("scm").textContent="Produto não encontrado (código "+code+"). Escreve o nome para o guardar.";$("scnf").hidden=false;$("scn").value="";$("scn").focus()}
+ scBusy=false}
+$("scx").onclick=closeScan;$("dsc").addEventListener("cancel",e=>{e.preventDefault();closeScan()});
+$("scg").onclick=()=>{const c=$("sci").value.replace(/\D/g,"");if(c.length<8||c.length>14){$("scm").textContent="O código deve ter entre 8 e 14 números.";return}$("sci").value="";scLast="";scGot(c)};
+$("scy").onclick=()=>{const n=$("scn").value.trim();if(!n||!scPend){$("scn").focus();return}scAdd(scPend,{n,b:""})};
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-a]");if(!b)return;
  const a=b.dataset.a,id=+b.dataset.id,L=cur();let keep=false;
  if(a==="new")return openDlg(null);
+ if(a==="scan")return openScan();
  if(a==="edit")return openDlg(L);
  if(a==="tab"){S.view=b.dataset.v;S.open=null}
  else if(a==="open"){S.open=id;S.mode="items";S.sw=false}

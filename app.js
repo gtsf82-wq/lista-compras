@@ -109,8 +109,8 @@ function rStats(){
  const [a,b]=per(),inP=t=>t>=a&&t<=b;
  const sl=S.lists.filter(l=>inP(l.created)).reduce((x,l)=>x+(l.budget||0),0),bt=bud()||sl;
  const gt=Math.round(S.lists.reduce((x,l)=>x+l.items.reduce((y,i)=>inP(Math.floor(i.id))?y+(i.p||0)*q(i):y,0),0)*100)/100,dr=draftTotal();
- const put=(k,g)=>{const av=Math.round((bt-g)*100)/100;$("mbd"+k).value=eur(bt);$("stg"+k).textContent=eur(g);$("std"+k).textContent=eur(av);$("std"+k).classList.toggle("neg",av<0);$("sdl"+k).textContent=av<0?"Excedido":"Disponível"};
- put("",gt);put("2",Math.round((gt+dr)*100)/100);put("3",gt);
+ const put=(k,g)=>{const av=Math.round((bt-g)*100)/100;{const me=$("mbd"+k);if(document.activeElement!==me)me.value=eur(bt)}$("stg"+k).textContent=eur(g);$("std"+k).textContent=eur(av);$("std"+k).classList.toggle("neg",av<0);$("sdl"+k).textContent=av<0?"Excedido":"Disponível"};
+ put("",gt);put("2",Math.round((gt+dr)*100)/100);put("3",gt);put("4",gt);
  fitM()}
 const MCOL=["#EDB8CB","#F2CBA3","#F5E3AE","#D0E5B1","#B5DDC0","#B2DCD8","#B4D4EE","#BBC5EE","#CBBBEA","#E0B8E8","#E8B6D4","#D3C7B5"],MABR=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
 let BK=new Date().getMonth();
@@ -166,7 +166,7 @@ function render(){
  else if(v==="det")rDet(L);
  if(v==="det")fitDet();
  if(v==="home")fitHome();
- fitLists();setIc();
+ fitLists();fitSet();setIc();
  save()}
 $("out").addEventListener("click",e=>{const g=e.target.closest("#cg");if(!g)return;S.cc=!S.cc;g.setAttribute("aria-expanded",S.cc);$("cb").classList.toggle("o",S.cc);save()});
 let ed=null;
@@ -204,7 +204,7 @@ $("iok").onclick=()=>{const t=$("in2").value.trim();if(t)ei.t=t;ei.m=$("im").val
 $("ix").onclick=closeItem;
 $("idl").onclick=()=>{const L=cur();if(L)L.items=L.items.filter(x=>x!==ei);closeItem();render()};
 const mk=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+"-"+p2(d.getMonth()+1)};
-const fitM=()=>{["mbd","mbd2","mbd3"].forEach(i=>{const e=$(i);e.style.width=Math.max(4,(e.value||e.placeholder).length)+"ch"})};
+const fitM=()=>{["mbd","mbd2","mbd3","mbd4"].forEach(i=>{const e=$(i);e.style.width=Math.max(4,(e.value||e.placeholder).length)+"ch"})};
 function dHint(){const [a,b]=per(),mb=bud(),h=$("dh");
  if(!mb){h.textContent="";h.className="note";return}
  const used=S.lists.filter(l=>l!==ed&&l.created>=a&&l.created<=b).reduce((x,l)=>x+(l.budget||0),0),free=Math.round((mb-used)*100)/100,v=num($("db").value);
@@ -244,6 +244,11 @@ const acct=el=>{let c=0;el.classList.add("acct");
  document.addEventListener("selectionchange",()=>{if(document.activeElement===el){const n=el.value.length;if(el.selectionStart!==n||el.selectionEnd!==n){try{el.setSelectionRange(n,n)}catch(_){}}}})};
 const money=(el,f=eur)=>{el.addEventListener("focus",()=>{const v=num(el.value);el.value=v?String(v).replace(".",","):"";setTimeout(()=>{try{el.select()}catch(_){}},0)});el.addEventListener("blur",()=>{const v=num(el.value);el.value=v?f(v):""})};
 money($("ip"));["pp","db"].forEach(i=>acct($(i)));
+$("mbd4").addEventListener("focus",()=>{if(!S.cfg.budget)$("mbd4").value=""});
+acct($("mbd4"));
+$("mbd4").addEventListener("input",()=>{S.cfg.budget=num($("mbd4").value);save();rStats();rChart()});
+$("mbd4").addEventListener("blur",()=>{rStats();rChart()});
+
 function fitLists(){const v=$("v-lists");document.documentElement.style.overflow="";if(v.hidden)return;const a=$("all"),hb=v.querySelector(".hb");
  a.style.transform="";a.style.width="";a.style.marginBottom="";hb.style.minHeight="";
  const fit=S.lists.length<=3;v.classList.toggle("fit",fit);if(!fit)return;document.documentElement.style.overflow="hidden";
@@ -253,10 +258,13 @@ function fitLists(){const v=$("v-lists");document.documentElement.style.overflow
 }
 function fitHome(){const v=$("v-home");if(v.hidden)return;let z=1.6;v.style.zoom=z;
  while(z>0.7&&document.documentElement.scrollHeight>window.innerHeight+1){z=Math.round((z-0.05)*100)/100;v.style.zoom=z}}
+function fitSet(){const v=$("v-set");if(v.hidden)return;
+ v.style.zoom=1;let z=1;while(z>.7&&document.documentElement.scrollHeight>window.innerHeight+1){z=Math.round((z-.02)*100)/100;v.style.zoom=z}
+ document.documentElement.style.overflow=document.documentElement.scrollHeight<=window.innerHeight+1?"hidden":""}
 function fitDet(){const v=$("v-det");if(v.hidden||v.classList.contains("items"))return;const f=$("fixdet");f.style.zoom=1;
  const hf=f.getBoundingClientRect().height,avail=v.getBoundingClientRect().height-8-($("ih").offsetHeight+14);
  f.style.zoom=Math.round(Math.max(.6,Math.min(1,avail/hf))*100)/100}
-addEventListener("resize",()=>{fitHome();fitDet();fitLists()});
+addEventListener("resize",()=>{fitHome();fitDet();fitLists();fitSet()});
 const inF=e=>{const t=e.target&&e.target.nodeType===3?e.target.parentNode:e.target;return t&&t.closest&&t.closest("input,textarea")};
 document.addEventListener("contextmenu",e=>{if(!inF(e)||(e.target.classList&&e.target.classList.contains("acct")))e.preventDefault()});
 document.addEventListener("selectstart",e=>{if(!inF(e))e.preventDefault()});
@@ -291,8 +299,8 @@ const delList=id=>{const l=S.lists.find(x=>x.id===id);if(!l){render();return}if(
  ask("Apagar a lista “"+l.name+"”? Esta ação não pode ser desfeita.","Apagar",true).then(y=>{if(y)S.lists=S.lists.filter(x=>x.id!==id);render()})};
 const arcList=id=>{const l=S.lists.find(x=>x.id===id);if(l&&l.perm){render();permMsg();return}if(l){l.arch=!l.arch;if(l.arch)l.archAt=Date.now()}render()};
 const slw=(l)=>`<div class="sw sl${l.arch?" arc":""}"><span class="bgd bg-d">Apagar</span><span class="bgd bg-a">${l.arch?"Restaurar":"Arquivar"}</span>${card(l)}</div>`;
-function rLists(){const act=S.lists.filter(l=>!l.arch),arc=S.lists.filter(l=>l.arch);
- $("all").innerHTML=(act.length?act.map(slw).join(""):emptyL)+(arc.length?`<h2 class="sec">Arquivadas <span class="chip">${arc.length}</span></h2>`+arc.map(slw).join(""):"")+(S.lists.length?`<div class="gf" style="text-align:center;margin-top:4px">Arrasta uma lista para a direita para apagar ou para a esquerda para ${arc.length?"arquivar ou restaurar":"arquivar"}.</div>`:"")}
+function rLists(){rStats();const act=S.lists.filter(l=>!l.arch),arc=S.lists.filter(l=>l.arch);
+ $("all").innerHTML=(act.length?act.map(slw).join(""):emptyL)+(arc.length?`<h2 class="sec">Arquivadas <span class="chip">${arc.length}</span></h2>`+arc.map(slw).join(""):"")}
 const lp=k=>{let r=0,t=0;S.lists.forEach(l=>l.items.forEach(i=>{if(i.p&&norm(i.t)===k&&i.id>t){t=i.id;r=i.p}}));return r};
 const STORES=["Continente","Mercadona","Pingo Doce","Lidl","Froiz","Auchan","El Corte Inglés","Aldi"];
 function fillSt(sel){sel.innerHTML='<option value="">Nenhum</option>'+STORES.map(x=>`<option>${x}</option>`).join("")}

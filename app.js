@@ -151,6 +151,7 @@ function rDet(L){
  if(!tot)h=`<div class="empty"><b>Ainda não adicionaste produtos</b>Preenche o cartão “Produtos” e toca em Adicionar.</div>`;
  $("out").innerHTML=h;
  $("ft").innerHTML=d.length?`<button data-a="clr">Limpar ${d.length} no carrinho</button>`:""}
+function setIc(){const d=S.theme!=="light";document.querySelectorAll("link[data-dark]").forEach(l=>{l.href=d?l.dataset.dark:l.dataset.light})}
 function render(){
  const L=cur(),v=L?"det":S.view;
  ["home","lists","res","set","det"].forEach(x=>$("v-"+x).hidden=x!==v);
@@ -165,7 +166,7 @@ function render(){
  else if(v==="det")rDet(L);
  if(v==="det")fitDet();
  if(v==="home")fitHome();
- fitLists();
+ fitLists();setIc();
  save()}
 $("out").addEventListener("click",e=>{const g=e.target.closest("#cg");if(!g)return;S.cc=!S.cc;g.setAttribute("aria-expanded",S.cc);$("cb").classList.toggle("o",S.cc);save()});
 let ed=null;

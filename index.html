@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Compras">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=113" data-light="icon-180.png?v=113" data-dark="icon-180-dark.png?v=113">
-<link rel="icon" type="image/png" href="icon-192.png?v=113" data-light="icon-192.png?v=113" data-dark="icon-192-dark.png?v=113">
+<link rel="apple-touch-icon" href="icon-180.png?v=114" data-light="icon-180.png?v=114" data-dark="icon-180-dark.png?v=114">
+<link rel="icon" type="image/png" href="icon-192.png?v=114" data-light="icon-192.png?v=114" data-dark="icon-192-dark.png?v=114">
 <meta name="theme-color" content="#2F7DE1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -55,13 +55,18 @@
 <div class="gh">Exportar</div>
 <div class="bx"><div class="xseg"><button data-a="ex" data-v="pdf">PDF</button><button data-a="ex" data-v="excel">EXCEL</button><button data-a="ex" data-v="html">HTML</button></div></div>
 <div class="gf" id="xm" role="status"></div>
-<div class="abt"><div>Versão 1.1.3</div><div>Desenvolvedor: Le Mag</div></div>
+<div class="abt"><div>Versão 1.1.4</div><div>Desenvolvedor: Le Mag</div></div>
 </section>
 
 <section id="v-det" hidden>
+<div id="dhd">
 <div class="ih" id="ih" data-a="edit"><button class="ibk" data-a="back" aria-label="Voltar às listas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="ihw"><span id="iht"></span><span class="sub">Adiciona os teus produtos</span></span><span class="ptr"><span class="chip" id="ihc">0</span><button class="plus" data-a="addp" aria-label="Adicionar produtos">+</button></span></div>
 <div class="stats dst" id="dst"><div><small>Orçamento</small><label class="mbi"><input id="mbd3" type="text" readonly tabindex="-1" aria-label="Orçamento"></label></div><div><small>Utilizado</small><b id="stg3"></b></div><div><small id="sdl3">Disponível</small><b id="std3"></b></div></div>
+<div class="abarw"><button class="bcs mic" data-a="voice" aria-label="Adicionar por voz"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button class="abar" id="abar" data-a="addp">+ Adicionar produto</button><button class="bcs" data-a="scan" aria-label="Ler código de barras"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 6h1.6v12H3zM6.2 6h.9v12h-.9zM8.7 6h2.2v12H8.7zM12.5 6h.9v12h-.9zM15 6h1.6v12H15zM18.2 6h.9v12h-.9zM20.4 6h.9v12h-.9z"/></svg></button></div>
+</div>
+<div id="pbk"></div>
 <div id="fixdet">
+<div class="hero2 pph"><div class="ht"><b id="ptt">Adicionar produto</b><span id="pts">Nome, preço e categoria</span></div><button class="xb" id="pxk" aria-label="Adicionar produto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div>
 <h2 class="sec">Este mês</h2>
 <div class="stats"><div><small>Orçamento</small><label class="mbi"><input id="mbd2" type="text" readonly tabindex="-1" aria-label="Orçamento"></label></div><div><small>Utilizado</small><b id="stg2"></b></div><div><small id="sdl2">Disponível</small><b id="std2"></b></div></div>
 <h2 class="sec">Adicionar</h2>
@@ -70,17 +75,22 @@
 <datalist id="mk"></datalist>
 <div class="sg" id="sg" hidden></div>
 <div class="pr2 pr3">
-<label class="pf half"><input id="pp" inputmode="decimal" placeholder="0,00 €" autocomplete="off" aria-label="Valor"><span class="pi sy" id="psy">€</span></label>
 <label class="pf half"><input id="pm" list="mk" placeholder="Marca" autocomplete="off" aria-label="Marca"></label>
+<label class="pf half"><input id="po" placeholder="Observação" autocomplete="off" enterkeyhint="done" aria-label="Observação"><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></label>
+</div>
+<div class="pr2 pr3">
+<label class="pf half"><input id="pp" inputmode="decimal" placeholder="0,00 €" autocomplete="off" aria-label="Valor"><span class="pi sy" id="psy">€</span></label>
+<label class="pf half"><span class="pv ph" id="vpu">Unidade</span><svg class="pi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 8h14l-7 8z"/></svg><select id="pu" aria-label="Unidade"></select></label>
 <div class="pf half stp" role="group" aria-label="Quantidade"><button type="button" id="pqm" aria-label="Menos uma unidade">−</button><span id="pqv">1</span><button type="button" id="pqp" aria-label="Mais uma unidade">+</button></div>
 </div>
-<label class="pf"><span class="pv ph" id="vpc">Categoria</span><svg class="pi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 8h14l-7 8z"/></svg><select id="pc" aria-label="Categoria"></select></label>
-<label class="pf"><span class="pv ph" id="vps">Supermercado</span><svg class="pi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 8h14l-7 8z"/></svg><select id="ps" aria-label="Supermercado"></select></label>
+<div class="pr2 pr3">
+<label class="pf half"><span class="pv ph" id="vps">Supermercado</span><svg class="pi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 8h14l-7 8z"/></svg><select id="ps" aria-label="Supermercado"></select></label>
+<label class="pf half"><span class="pv ph" id="vpc">Categoria</span><svg class="pi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 8h14l-7 8z"/></svg><select id="pc" aria-label="Categoria"></select></label>
+</div>
 <div class="ptot" id="ptot" hidden></div>
 </div>
-<div class="nb"><button id="pad">Adicionar</button><button id="pcl">Limpar</button></div>
+<div class="nb"><button id="pad"><span id="pbt">Adicionar produto</span></button></div>
 </div>
-<div class="abarw"><button class="bcs mic" data-a="voice" aria-label="Adicionar por voz"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button class="abar" id="abar" data-a="addp">+ Adicionar produto</button><button class="bcs" data-a="scan" aria-label="Ler código de barras"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 6h1.6v12H3zM6.2 6h.9v12h-.9zM8.7 6h2.2v12H8.7zM12.5 6h.9v12h-.9zM15 6h1.6v12H15zM18.2 6h.9v12h-.9zM20.4 6h.9v12h-.9z"/></svg></button></div>
 <div class="pcard" id="lcard"><div class="pt" data-a="edit" style="cursor:pointer"><span id="lct">Adicionados</span><span class="chip" id="lcnt">0</span></div><div id="out"></div><div class="foot" id="ft"></div></div>
 </section>
 </main>
@@ -132,12 +142,10 @@
 <label class="pf"><input id="dn" placeholder="Nome da lista" autocomplete="off" aria-label="Nome da lista"><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></label>
 <label class="pf"><input id="db" inputmode="decimal" placeholder="Orçamento" autocomplete="off" aria-label="Orçamento"><span class="pi sy" id="dsy">€</span></label>
 <label class="pf"><span class="pv ph" id="vds">Supermercado</span><svg class="pi" viewBox="0 0 24 24" fill="currentColor"><path d="M5 8h14l-7 8z"/></svg><select id="ds" aria-label="Supermercado"><option value="">Nenhum</option><option>Continente</option><option>Pingo Doce</option><option>Mercadona</option><option>Froiz</option></select></label>
-<label class="pf tg"><span class="pv">Categorizar automaticamente</span><input type="checkbox" class="sw2" id="dac"></label>
-<label class="pf tg"><span class="pv">Sugestões de produtos</span><input type="checkbox" class="sw2" id="dsg"></label>
 <p class="note" id="dh"></p>
 <button class="fillb" id="dfl">Preencher até ao orçamento</button>
 </div>
-<div class="nb"><button id="dok">Criar</button><button id="dc">Cancelar</button></div>
+<div class="nb"><button id="dok">Criar lista</button></div>
 <button class="del" id="dd">Apagar lista</button>
 </dialog>
 
@@ -148,12 +156,13 @@
 <div class="ep">
 <div class="ar"><input id="in2" placeholder="Nome do produto" autocomplete="off" aria-label="Nome"></div>
 <div class="ar"><input id="im" placeholder="Marca" autocomplete="off" aria-label="Marca"></div>
+<div class="ar"><select id="iu" aria-label="Unidade"></select><input id="io" placeholder="Observação" autocomplete="off" aria-label="Observação"></div>
 <div class="ar"><select id="iq" aria-label="Quantidade"></select><input id="ip" inputmode="decimal" autocomplete="off" aria-label="Preço unitário em euros"><label class="cw"><span id="ice">🥬</span><select id="ic" aria-label="Categoria"></select></label></div>
 <div class="ar"><button id="ix" autofocus>Cancelar</button><button id="iok">Guardar</button></div>
 <div class="ar"><button id="idl">Remover produto</button></div>
 </div>
 </dialog>
 
-<script src="app.js"></script>
+<script src="app.js"></script><script src="app2.js"></script>
 </body>
 </html>

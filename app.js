@@ -28,7 +28,8 @@ const K="compras-v1";
 const COL=["#C1857B", "#C1957B", "#C1A67B", "#C1B77B", "#BAC17B", "#AAC17B", "#99C17B", "#88C17B", "#7BC17F", "#7BC190", "#7BC1A0", "#7BC1B1", "#7BC0C1", "#7BAFC1", "#7B9FC1", "#7B8EC1", "#7B7DC1", "#8A7BC1", "#9B7BC1", "#AC7BC1", "#BC7BC1", "#C17BB5", "#C17BA4", "#C17B93", "#C17B83"];
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.lists)S={lists:[],hist:[]};
-S.hist=S.hist||[];S.theme=S.theme||"auto";S.view=S.view||"home";S.open=null;S.rp=S.rp||"r";S.yr=new Date().getFullYear();S.mb=S.mb||{};S.cfg=Object.assign({blur:true,autocat:true,sugg:true,store:"",budget:0,start:"",end:"",cur:"EUR",tr:25},S.cfg||{});
+const UMAP={G:"Grama",L:"Litro",Ml:"Mililitro",Un:"Unidade",Saco:"Pacote"};S.lists.forEach(l=>l.items.forEach(i=>{if(i.u&&UMAP[i.u])i.u=UMAP[i.u]}));
+S.hist=S.hist||[];S.led=S.led||[];S.theme=S.theme||"auto";S.view=S.view||"home";S.open=null;S.rp=S.rp||"r";S.yr=new Date().getFullYear();S.mb=S.mb||{};S.cfg=Object.assign({blur:true,autocat:true,sugg:true,store:"",budget:0,start:"",end:"",cur:"EUR",tr:25},S.cfg||{});
 if(S.cfg.trd!==2){S.cfg.tr=25;S.cfg.trd=2}
 const _d=new Date(),_k=_d.getFullYear()+"-"+String(_d.getMonth()+1).padStart(2,"0");
 if(!S.cfg.budget&&S.mb[_k])S.cfg.budget=S.mb[_k];
@@ -39,7 +40,7 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const cur=()=>S.lists.find(l=>l.id===S.open);
-const q=i=>i.q||1;
+const q=i=>i.q||1,fq=n=>String(n).replace(".",","),PLU={Kg:"Kg",Garrafão:"Garrafões",Embalagem:"Embalagens"},un=(u,n)=>n>1?(PLU[u]||u+"s"):u,fq1=n=>(+n).toFixed(1).replace(".",",");
 const qn=s=>{const n=parseInt(s,10);return n>0?Math.min(n,99):1};
 const CURS=[["EUR","Euro (€)"],["USD","Dólar dos EUA ($)"],["GBP","Libra esterlina (£)"],["JPY","Iene japonês (¥)"],["CHF","Franco suíço (CHF)"]];
 const SYM={EUR:"€",USD:"$",GBP:"£",JPY:"¥",CHF:"CHF"};
@@ -66,8 +67,8 @@ let omOpen=false,omEdit=false;
 const catOrder=L=>{let a;if(L.ord==="manual"){a=(L.co||[]).filter(x=>x>=0&&x<CATS.length);CATS.forEach((c,i)=>{if(!a.includes(i))a.push(i)})}else a=CATS.map((c,i)=>i).sort((x,y)=>CATS[x][0].localeCompare(CATS[y][0],"pt"));return a};
 const card=l=>`<button class="lc" data-a="open" data-id="${l.id}"><span class="top"><span class="ico">🛒</span><span class="nm"><span class="n">${esc(l.name)}</span>${l.store?`<span class="tag">${esc(l.store)}</span>`:""}</span><span class="on">${l.arch?"Arquivada":done(l)?"Concluída":"Ativa"}</span></span><span class="nums"><span><small>Orçamento</small><b>${l.budget?eur(l.budget):"—"}</b></span><span><small>Utilizado</small><b>${eur(cost(l))}</b></span></span></button>`;
 const emptyL=`<div class="empty"><b>Ainda não tens listas</b>Cria a primeira com o botão verde.</div>`;
-const row=i=>`<div class="sw"><span class="bgd bg-r">${i.d?"↺ Por comprar":"✓ Comprado"}</span><span class="bgd bg-l">Eliminar</span><div class="it${i.d?" d":""}" data-id="${i.id}"><button class="ck" data-a="tg" data-id="${i.id}" aria-label="${i.d?"Voltar à lista":"Marcar como comprado"}">${i.d?"✓":""}</button><span class="t">${esc(i.t)}${i.m?`<span class="mk"> · ${esc(i.m)}</span>`:""}<button class="pc" data-a="pe" data-id="${i.id}" aria-label="Alterar preço">${i.p?eur(i.p*q(i)):"+ €"}</button></span><span class="qs"><button data-a="qm" data-id="${i.id}" aria-label="Menos uma unidade">−</button><b>${q(i)}</b><button data-a="qp" data-id="${i.id}" aria-label="Mais uma unidade">+</button></span></div></div>`;
-const rowI=i=>`<div class="sw lr"><span class="bgd bg-r">${i.d?"↺ Por comprar":"✓ Comprado"}</span><span class="bgd bg-l">Eliminar</span><div class="it${i.d?" d":""}" data-id="${i.id}"><button class="ck" data-a="tg" data-id="${i.id}" aria-label="${i.d?"Voltar à lista":"Marcar como comprado"}">${i.d?"✓":""}</button><span class="t" data-a="ed" data-id="${i.id}">${esc(i.t)}${i.m?`<span class="mk"> · ${esc(i.m)}</span>`:""}${i.u?`<span class="mk"> · ${q(i)} ${esc(i.u)}</span>`:q(i)>1?`<span class="mk"> ×${q(i)}</span>`:""}${i.o?`<span class="mk obs">${esc(i.o)}</span>`:""}<button class="pc" data-a="pe" data-id="${i.id}" aria-label="Alterar preço">${i.p?eur(i.p*q(i)):"+ €"}</button></span><button class="dots" data-a="ed" data-id="${i.id}" aria-label="Mais opções"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div></div>`;
+const row=i=>`<div class="sw"><span class="bgd bg-r">${i.d?"↺ Por comprar":"✓ Comprado"}</span><span class="bgd bg-l">Eliminar</span><div class="it${i.d?" d":""}" data-id="${i.id}"><button class="ck" data-a="tg" data-id="${i.id}" aria-label="${i.d?"Voltar à lista":"Marcar como comprado"}">${i.d?"✓":""}</button><span class="t">${esc(i.t)}${i.m?`<span class="mk"> · ${esc(i.m)}</span>`:""}<button class="pc" data-a="pe" data-id="${i.id}" aria-label="Alterar preço">${i.p?eur(i.p*q(i)):"+ €"}</button></span><span class="qs"><button data-a="qm" data-id="${i.id}" aria-label="Menos uma unidade">−</button><b>${fq(q(i))}</b><button data-a="qp" data-id="${i.id}" aria-label="Mais uma unidade">+</button></span></div></div>`;
+const rowI=i=>`<div class="sw lr"><span class="bgd bg-r">${i.d?"↺ Por comprar":"✓ Comprado"}</span><span class="bgd bg-l">Eliminar</span><div class="it${i.d?" d":""}" data-id="${i.id}"><button class="ck" data-a="tg" data-id="${i.id}" aria-label="${i.d?"Voltar à lista":"Marcar como comprado"}">${i.d?"✓":""}</button><span class="t" data-a="ed" data-id="${i.id}">${esc(i.t)}${i.m?`<span class="mk"> · ${esc(i.m)}</span>`:""}${i.u?`<span class="mk"> · ${fq(q(i))} ${esc(un(i.u,q(i)))}</span>`:q(i)!==1?`<span class="mk"> ×${fq(q(i))}</span>`:""}${i.o?`<span class="mk obs">${esc(i.o)}</span>`:""}<button class="pc" data-a="pe" data-id="${i.id}" aria-label="Alterar preço">${i.p?eur(i.p*q(i)):"+ €"}</button></span><button class="dots" data-a="ed" data-id="${i.id}" aria-label="Mais opções"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div></div>`;
 const fit=()=>{};
 function upd(){rStats()}
 function lineP(a,b){
@@ -88,6 +89,7 @@ function topP(cat,ct){
  const r=CATS.map((c,ci)=>ci).filter(ci=>ct[ci]>0).sort((a,b)=>tv[b]-tv[a]),mx=Math.max(1e-9,...r.map(ci=>tv[ci]));
  return `<div class="pn"><h3>Top categorias</h3><p>Ordenadas por total gasto</p>${r.map((ci,k)=>{const pc=sum?Math.round(tv[ci]/sum*100):0,c=COL[ci];
   return `<div class="tr"><span class="rk">${String(k+1).padStart(2,"0")}</span><span class="tn"><b>${CATS[ci][1]} ${CATS[ci][0]}</b><small>${ct[ci]} ${ct[ci]===1?"registo":"registos"}</small><span class="tbr"><i style="width:${tv[ci]/mx*100}%;background:${c}"></i></span><span class="tbr"><i style="width:${pc}%;background:${c}"></i></span></span><span class="tbg"><em style="color:${c};border-color:${c}">${eur(tv[ci])}</em><em style="color:${c};border-color:${c}">${pc}%</em></span></div>`}).join("")}</div>`}
+function arch(i){if(!i||!i.d)return;const t=i.dt||Math.floor(i.id),a=new Date(t),n=new Date();if(a.getMonth()!==n.getMonth()||a.getFullYear()!==n.getFullYear())S.led.push({t,v:(i.p||0)*q(i)})}
 function rRes(){
  const y=S.yr;$("hrs").textContent="Gastos em "+y;
  const M=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
@@ -97,6 +99,7 @@ function rRes(){
  S.lists.forEach(l=>l.items.forEach(i=>{const d=new Date(Math.floor(i.id));if(d.getFullYear()!==y)return;
   const m=d.getMonth(),v=(i.p||0)*q(i);n++;if(!i.p)nv++;tot[m]+=v;cnt[m]++;cat[m][i.c]+=v;ct[i.c]++}));
  S.lists.forEach(l=>l.items.forEach(i=>{if(!i.d)return;const d=new Date(Math.floor(i.dt||i.id));if(d.getFullYear()===y)buy[d.getMonth()]+=(i.p||0)*q(i)}));
+ S.led.forEach(e=>{const d=new Date(e.t);if(d.getFullYear()===y)buy[d.getMonth()]+=e.v});
  const sum=tot.reduce((a,b)=>a+b,0),act=cnt.filter(c=>c).length||1,mx=Math.max(0,...tot);
 
  document.querySelectorAll(".mseg button").forEach(b=>b.classList.toggle("a",b.dataset.v===S.rp));
@@ -119,6 +122,7 @@ let BK=new Date().getMonth();
 function rChart(){const n=new Date(),y=n.getFullYear(),cm=n.getMonth(),tot=Array(12).fill(0),bd=Array(12).fill(0);
  S.lists.forEach(l=>{const d=new Date(l.created);if(d.getFullYear()===y)bd[d.getMonth()]+=l.budget||0;
   l.items.forEach(i=>{if(!i.d)return;const d=new Date(Math.floor(i.dt||i.id));if(d.getFullYear()===y)tot[d.getMonth()]+=(i.p||0)*q(i)})});
+ S.led.forEach(e=>{const d=new Date(e.t);if(d.getFullYear()===y)tot[d.getMonth()]+=e.v});
  const B=bud(),bt=bd.map(v=>B||v),r2=v=>Math.round(v*100)/100;
  const mx=Math.max(0,...tot,...bt);
  $("mch").innerHTML=MABR.map((m,k)=>{const v=r2(tot[k]),ex=bt[k]>0&&v>bt[k],h=mx?Math.max(v>0?6:3,v/mx*100):3,ln=bt[k]&&mx?bt[k]/mx*100:0;
@@ -198,7 +202,7 @@ $("dfl").onclick=()=>{if(!ed)return;const o={name:$("dn").value.trim()||ed.name,
  Object.assign(ed,o);fillList(ed);$("dg").close();render()};
 $("dd").onclick=()=>{const l=ed;ask("Apagar a lista “"+l.name+"”?","Apagar",true).then(y=>{if(y){S.lists=S.lists.filter(x=>x!==l);S.open=null;$("dg").close();render()}})};
 let ei=null;
-$("iq").innerHTML=Array.from({length:99},(_,i)=>`<option>${i+1}</option>`).join("");
+$("iq").innerHTML=Array.from({length:198},(_,i)=>`<option value="${(i+1)/2}">${fq1((i+1)/2)}</option>`).join("");
 $("ic").innerHTML=CATS.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("");
 function openItem(i){ei=i;$("in2").value=i.t;$("im").value=i.m||"";$("iu").value=i.u||"";$("io").value=i.o||"";$("iq").value=q(i);$("ip").value=i.p?eur(i.p):"";$("ip").placeholder=eur(0);$("ic").value=i.c;$("ice").textContent=CATS[i.c][1];$("di").showModal()}
 function closeItem(){$("di").close()}
@@ -329,7 +333,7 @@ const STORES=["Continente","Mercadona","Pingo Doce","Lidl","Froiz","Auchan","El 
 function fillSt(sel){sel.innerHTML='<option value="">Nenhum</option>'+STORES.map(x=>`<option>${x}</option>`).join("")}
 ["ds","ps"].forEach(i=>fillSt($(i)));
 $("pc").innerHTML='<option value="">Automática</option>'+CATS.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("");
-const UNI=["Kg","G","L","Ml","Dúzia","Pack","Caixa","Saco","Garrafa","Lata","Un"];
+const UNI=["Kg","Grama","Litro","Mililitro","Pacote","Peça","Pack","Caixa","Garrafa","Garrafão","Lata","Dúzia","Unidade","Embalagem","Metro"];
 const uOpts=z=>`<option value="">${z}</option>`+UNI.map(u=>`<option>${u}</option>`).join("");
 $("pu").innerHTML=uOpts("Nenhuma");$("iu").innerHTML=uOpts("Sem unidade");
 function vpu(){const v=$("pu").value;$("vpu").textContent=v||"Unidade";$("vpu").classList.toggle("ph",!v)}
@@ -337,10 +341,10 @@ $("pu").addEventListener("change",vpu);
 let Dq=1;
 const draftTotal=()=>Math.round(num($("pp").value)*Dq*100)/100;
 function ptot(){const t=draftTotal();$("ptot").hidden=!(t>0);$("ptot").textContent="Total do produto: "+eur(t)}
-function setQ(n){Dq=Math.max(1,Math.min(99,n));$("pqv").textContent=Dq;rStats();ptot()}
+function setQ(n){Dq=Math.max(.5,Math.min(99,Math.round(n*2)/2));$("pqv").textContent=fq1(Dq);rStats();ptot()}
 function vpc(){const v=$("pc").value;$("vpc").textContent=v===""?"Categoria":CATS[+v][0];$("vpc").classList.toggle("ph",v==="")}
 function vps(){const v=$("ps").value;$("vps").textContent=v||"Supermercado";$("vps").classList.toggle("ph",!v)}
-function clearDraft(){$("pn").value="";$("pp").value="";$("pm").value="";Dq=1;$("pqv").textContent=1;$("pc").value="";vpc();$("pu").value="";vpu();$("po").value="";$("sg").hidden=true;rStats();ptot()}
+function clearDraft(){$("pn").value="";$("pp").value="";$("pm").value="";Dq=1;$("pqv").textContent=fq1(1);$("pc").value="";vpc();$("pu").value="";vpu();$("po").value="";$("sg").hidden=true;rStats();ptot()}
 function showSg(force){const L=cur();if(!L)return;if(L.sugg===false){$("sg").hidden=true;return}
  const t=norm($("pn").value.trim()),open=L.items.filter(i=>!i.d).map(i=>norm(i.t));
  const r=S.hist.filter(h=>!open.includes(norm(h))&&(!t||norm(h).includes(t))).slice(0,10);
@@ -349,7 +353,7 @@ function showSg(force){const L=cur();if(!L)return;if(L.sugg===false){$("sg").hid
 function pushSg(v){const L=cur();if(!L)return;const sel=$("pc").value;
  L.items.push({id:Date.now()+Math.random(),t:v,c:sel===""?cat0(v,L):+sel,d:false,p:num($("pp").value)||lp(norm(v)),q:Dq,m:$("pm").value.trim()});clearDraft()}
 let pEd=null;
-function editP(i){pEd=i;clearDraft();$("pn").value=i.t;$("pm").value=i.m||"";$("po").value=i.o||"";$("pp").value=i.p?eur(i.p):"";$("pu").value=i.u||"";vpu();Dq=q(i);$("pqv").textContent=Dq;$("pc").value=i.c==null?"":String(i.c);vpc();ptot();
+function editP(i){pEd=i;clearDraft();$("pn").value=i.t;$("pm").value=i.m||"";$("po").value=i.o||"";$("pp").value=i.p?eur(i.p):"";$("pu").value=i.u||"";vpu();Dq=q(i);$("pqv").textContent=fq1(Dq);$("pc").value=i.c==null?"":String(i.c);vpc();ptot();
  $("ptt").textContent="Editar produto";$("pts").textContent="Altera os dados do produto";$("pbt").textContent="Guardar";$("v-det").classList.add("padd")}
 function pReset(){if(pEd){pEd=null;clearDraft()}$("ptt").textContent="Adicionar produto";$("pts").textContent="Nome, preço e categoria";$("pbt").textContent="Adicionar produto"}
 function add(){const v=$("pn").value.trim(),L=cur();if(!v||!L){$("pn").focus();return}
@@ -362,7 +366,7 @@ function add(){const v=$("pn").value.trim(),L=cur();if(!v||!L){$("pn").focus();r
  clearDraft();render();$("pn").focus()}
 $("rtr").addEventListener("input",e=>{S.cfg.tr=+e.target.value;applyTr();save()});
 $("ccu").addEventListener("input",e=>{S.cfg.color=e.target.value;applyColor();save()});
-$("pqm").onclick=()=>setQ(Dq-1);$("pqp").onclick=()=>setQ(Dq+1);
+$("pqm").onclick=()=>setQ(Dq-.5);$("pqp").onclick=()=>setQ(Dq+.5);
 $("pp").addEventListener("input",()=>{rStats();ptot()});
 $("pc").addEventListener("change",vpc);
 $("ps").addEventListener("change",()=>{const L=cur();if(!L)return;L.store=$("ps").value;render()});

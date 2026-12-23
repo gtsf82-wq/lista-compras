@@ -103,7 +103,7 @@ document.addEventListener("click",e=>{
  else if(a==="addp"){S.mode="items";render();padd(true);return}
  else if(a==="bar"){BK=+b.dataset.k}
  else if(a==="col"){S.cfg.color=b.dataset.v}
- else if(a==="clrask"&&L){const n=L.items.filter(x=>x.d).length;ask("Remover os "+n+" produtos comprados desta lista?","Remover",true).then(y=>{if(y)L.items=L.items.filter(x=>!x.d);render()});return}
+ else if(a==="clrask"&&L){const n=L.items.filter(x=>x.d).length;ask("Remover os "+n+" produtos comprados desta lista?","Remover",true).then(y=>{if(y){L.items.forEach(arch);L.items=L.items.filter(x=>!x.d)}render()});return}
  else if(a==="back"){omEdit=false;omOpen=false;S.open=null;S.sw=false;S.view="lists"}
  else if(a==="sg"&&L){$("pn").value=b.dataset.v;$("sg").hidden=true;$("pn").blur();return}
  else if(a==="cur"){openCur();return}
@@ -114,16 +114,16 @@ document.addEventListener("click",e=>{
  else if(a==="yr")S.yr+=+b.dataset.v;
  else if(a==="th")S.theme=b.dataset.v;
  else if(L){const i=L.items.find(x=>x.id===id);
-  if(a==="tg"){if(i){i.d=!i.d;i.dt=i.d?Date.now():0}}
+  if(a==="tg"){if(i){arch(i);i.d=!i.d;i.dt=i.d?Date.now():0}}
   else if(a==="rm")L.items=L.items.filter(x=>x.id!==id);
-  else if(a==="qp"||a==="qm"){if(i)i.q=Math.min(99,Math.max(1,q(i)+(a==="qp"?1:-1)))}
+  else if(a==="qp"||a==="qm"){if(i)i.q=Math.min(99,Math.max(.5,q(i)+(a==="qp"?.5:-.5)))}
   else if(a==="ed"){if(i){editP(i)}return}
   else if(a==="om"){if(omEdit){omEdit=false;omOpen=false}else omOpen=!omOpen}
   else if(a==="ord"){omOpen=false;const v=b.dataset.v;if(v==="manual"&&!L.co)L.co=catOrder(L);L.ord=v;omEdit=v==="manual"}
   else if(a==="cu"||a==="cd"){const o=catOrder(L),vs=o.filter(c=>L.items.some(x=>!x.d&&x.c===c)),k=vs.indexOf(id),n=vs[k+(a==="cu"?-1:1)];if(n!=null){const x=o.indexOf(id),y=o.indexOf(n);o[x]=n;o[y]=id;L.co=o}}
   else if(a==="ct"){L.cl=L.cl||{};if(L.cl[id])delete L.cl[id];else L.cl[id]=1}
   else if(a==="pe"||a==="ei"){if(i)openItem(i)}
-  else if(a==="clr")L.items=L.items.filter(x=>!x.d)}
+  else if(a==="clr"){L.items.forEach(arch);L.items=L.items.filter(x=>!x.d)}}
  render();
  if(keep)showSg(true);
  if(a==="tab"||a==="open"||a==="back")scrollTo(0,0)});
@@ -147,7 +147,7 @@ const endG=e=>{if(!g)return;clearTimeout(g.t);const {r,dx,drag,lp,id}=g;g=null;
  if(e.type==="pointerup"&&Math.abs(dx)>SWT&&L){
   r.style.transform=`translateX(${dx>0?"100%":"-100%"})`;
   setTimeout(()=>{
-   if(dx>0){const i=L.items.find(x=>x.id===id);if(i){i.d=!i.d;i.dt=i.d?Date.now():0}}
+   if(dx>0){const i=L.items.find(x=>x.id===id);if(i){arch(i);i.d=!i.d;i.dt=i.d?Date.now():0}}
    else L.items=L.items.filter(x=>x.id!==id);
    render()},180)}
  else{r.style.transform="";setTimeout(()=>{delete r.parentNode.dataset.dir},220)}};
@@ -187,7 +187,7 @@ function xd(){
 function htmlDoc(d){
  const sum=d.tv.reduce((a,b)=>a+b,0),mx=Math.max(1,...d.tv),rg=n=>n===1?"registo":"registos";
  const css=`*{box-sizing:border-box}body{margin:0;background:#fff;color:#0E1511;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:24px 16px 48px}h1{font-size:34px;letter-spacing:-.03em;margin:4px 0}h2{font-size:22px;letter-spacing:-.02em;margin:32px 0 12px}small{display:block;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#6B7770}.hero{border-radius:32px;padding:22px;color:#fff;background:linear-gradient(135deg,#7AB974,#58A150)}.hero small{color:#fff}.hero p{margin:0;opacity:.92}.stats{display:grid;grid-template-columns:repeat(3,1fr);background:#F7F8FA;border:1px solid #E4E9E5;border-radius:28px;padding:18px 6px;text-align:center}.stats b{font-size:20px}.neg{color:#D9432B}.l{border:1.5px solid #E4E9E5;border-radius:30px;padding:16px;margin-bottom:14px;break-inside:avoid}.top{display:flex;justify-content:space-between;gap:12px}.n{font-size:22px;font-weight:800;letter-spacing:-.02em}.st{color:#6B7770;font-size:14px}.on{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#3F9A3C;background:#E4F3E2;border-radius:99px;padding:6px 12px}.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px;background:#F7F8FA;border:1px solid #E4E9E5;border-radius:22px;padding:14px 16px}.nums b{font-size:18px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:7px 6px;border-top:1px solid #E4E9E5;font-size:14px}th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#3F9A3C}.r{text-align:right}.d td{color:#6B7770;text-decoration:line-through}.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.mg div{background:#F7F8FA;border:1px solid #E4E9E5;border-radius:18px;padding:10px 12px}.mg b{display:block;font-size:17px}.tc{display:grid;grid-template-columns:28px 1fr 110px;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid #E4E9E5}.bar{height:6px;background:#E4E9E5;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%}.v{text-align:right;font-weight:700}@media print{.l,.mg div{break-inside:avoid}}`;
- const lists=S.lists.map(l=>{const g=cost(l),b=l.budget||0;return `<section class="l"><div class="top"><div><div class="n">${esc(l.name)}</div>${l.store?`<div class="st">${esc(l.store)}</div>`:""}</div><span class="on">${stl(l)}</span></div><div class="nums"><div><small>Orçamento</small><b>${b?eur(b):"—"}</b></div><div><small>Gasto até agora</small><b>${eur(g)}</b></div><div><small>Disponível</small><b class="${b&&g>b?"neg":""}">${b?eur(b-g):"—"}</b></div></div>${grp(l).map(([ci,its])=>`<table><thead><tr><th>${esc(CATS[ci][1]+" "+CATS[ci][0])}</th><th class="r">Qtd</th><th class="r">Total</th><th>Estado</th></tr></thead><tbody>${its.map(i=>`<tr class="${i.d?"d":""}"><td>${esc(i.t)}${i.m?` <span style="color:#6B7770">· ${esc(i.m)}</span>`:""}</td><td class="r">${q(i)}</td><td class="r">${i.p?eur(i.p*q(i)):"—"}</td><td>${i.d?"Comprado":"Por comprar"}</td></tr>`).join("")}</tbody></table>`).join("")}</section>`}).join("")||"<p>Ainda não há listas.</p>";
+ const lists=S.lists.map(l=>{const g=cost(l),b=l.budget||0;return `<section class="l"><div class="top"><div><div class="n">${esc(l.name)}</div>${l.store?`<div class="st">${esc(l.store)}</div>`:""}</div><span class="on">${stl(l)}</span></div><div class="nums"><div><small>Orçamento</small><b>${b?eur(b):"—"}</b></div><div><small>Gasto até agora</small><b>${eur(g)}</b></div><div><small>Disponível</small><b class="${b&&g>b?"neg":""}">${b?eur(b-g):"—"}</b></div></div>${grp(l).map(([ci,its])=>`<table><thead><tr><th>${esc(CATS[ci][1]+" "+CATS[ci][0])}</th><th class="r">Qtd</th><th class="r">Total</th><th>Estado</th></tr></thead><tbody>${its.map(i=>`<tr class="${i.d?"d":""}"><td>${esc(i.t)}${i.m?` <span style="color:#6B7770">· ${esc(i.m)}</span>`:""}</td><td class="r">${fq(q(i))}</td><td class="r">${i.p?eur(i.p*q(i)):"—"}</td><td>${i.d?"Comprado":"Por comprar"}</td></tr>`).join("")}</tbody></table>`).join("")}</section>`}).join("")||"<p>Ainda não há listas.</p>";
  const top=d.top.map((ci,k)=>{const pc=sum?Math.round(d.tv[ci]/sum*100):0;return `<div class="tc"><span>${p2(k+1)}</span><div><b>${esc(CATS[ci][1]+" "+CATS[ci][0])}</b><small>${d.ct[ci]} ${rg(d.ct[ci])}</small></div><div class="v" style="color:${COL[ci]}">${eur(d.tv[ci])} · ${pc}%</div><span></span><div class="bar" style="grid-column:2/4"><i style="width:${Math.max(1,d.tv[ci]/mx*100)}%;background:${COL[ci]}"></i></div></div>`}).join("");
  return `<!DOCTYPE html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compras</title><style>${css}</style></head><body><main><header class="hero"><small>Compras</small><h1>Resumo de compras</h1><p>Exportado a ${dstr(d.n)}</p></header><h2>Este mês</h2><div class="stats"><div><small>Orçamento</small><b>${eur(d.bt)}</b></div><div><small>Gasto</small><b>${eur(d.gt)}</b></div><div><small>Disponível</small><b class="${d.av<0?"neg":""}">${eur(d.av)}</b></div></div><h2>Listas</h2>${lists}<h2>Resumo de ${d.y}</h2><div class="mg">${MESES.map((m,i)=>`<div><small>${m}</small><b>${eur(d.tot[i])}</b><small>${d.cnt[i]} ${rg(d.cnt[i])}</small></div>`).join("")}</div><h2>Top categorias</h2>${top||"<p>Sem registos.</p>"}</main></body></html>`}
 function pdfDoc(d){
@@ -219,7 +219,7 @@ function pdfDoc(d){
    T(M+4,y,CATS[ci][0],10,1,G);y+=16;
    its.forEach(i=>{if(y>H-50)np();
     const c=i.d?MUTE:INK;
-    T(M+14,y,tr(i.t+(i.m?" · "+i.m:""),250,10),10,0,c);T(M+305,y,"x"+q(i),10,0,MUTE,"r");T(M+410,y,i.p?eur(i.p*q(i)):"-",10,0,c,"r");T(W0-M,y,i.d?"Comprado":"Por comprar",9,0,i.d?G:MUTE,"r");
+    T(M+14,y,tr(i.t+(i.m?" · "+i.m:""),250,10),10,0,c);T(M+305,y,"x"+fq(q(i)),10,0,MUTE,"r");T(M+410,y,i.p?eur(i.p*q(i)):"-",10,0,c,"r");T(W0-M,y,i.d?"Comprado":"Por comprar",9,0,i.d?G:MUTE,"r");
     Q(M+14,y+13,CW-14,.5,LINE);y+=17});
    y+=6});
   if(!l.items.length){T(M+14,y,"Sem produtos.",10,0,MUTE);y+=18}

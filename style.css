@@ -233,6 +233,8 @@ html{background:var(--bg)}
 .pr3 .pf{padding:0 12px;gap:4px}
 .pr3 .pf input{font-size:16px}
 .pr3 .sy{display:none}
+#v-det .pr3 #vpu{text-align:center}
+#v-det .pr3 #vpc{text-align:right}
 .pr3 .stp{padding:0 2px}
 .pr3 .stp button{width:30px;height:40px;font-size:24px}
 .pr3 .stp span{min-width:18px;font-size:17px}
@@ -488,7 +490,7 @@ input:focus::placeholder,textarea:focus::placeholder{color:transparent!important
 .pr3 .pv{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
 .pr3 .pv+.pi{display:none}
 #v-det .pr3 .pf input{min-width:0}
-#v-det #pm,#v-det #po{text-align:left}
+#v-det #pm{text-align:left}#v-det #po{text-align:right}
 #v-det .pr3 .pf>.pi:not(.sy){width:18px;height:18px}
 #v-det #pp{text-align:left}
 #v-det #pp,#v-det #pqv{font-weight:400}

@@ -2,12 +2,12 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Compras">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=110" data-light="icon-180.png?v=110" data-dark="icon-180-dark.png?v=110">
-<link rel="icon" type="image/png" href="icon-192.png?v=110" data-light="icon-192.png?v=110" data-dark="icon-192-dark.png?v=110">
+<link rel="apple-touch-icon" href="icon-180.png?v=111" data-light="icon-180.png?v=111" data-dark="icon-180-dark.png?v=111">
+<link rel="icon" type="image/png" href="icon-192.png?v=111" data-light="icon-192.png?v=111" data-dark="icon-192-dark.png?v=111">
 <meta name="theme-color" content="#2F7DE1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="rot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><div>Roda o telemóvel<br>para a vertical</div></div>
 <main>
 <section id="v-home">
 <h1>Compras</h1>
@@ -54,7 +55,7 @@
 <div class="gh">Exportar</div>
 <div class="bx"><div class="xseg"><button data-a="ex" data-v="pdf">PDF</button><button data-a="ex" data-v="excel">EXCEL</button><button data-a="ex" data-v="html">HTML</button></div></div>
 <div class="gf" id="xm" role="status"></div>
-<div class="abt"><div>Versão 1.1.0</div><div>Desenvolvedor: Le Mag</div></div>
+<div class="abt"><div>Versão 1.1.1</div><div>Desenvolvedor: Le Mag</div></div>
 </section>
 
 <section id="v-det" hidden>
@@ -79,7 +80,7 @@
 </div>
 <div class="nb"><button id="pad">Adicionar</button><button id="pcl">Limpar</button></div>
 </div>
-<div class="abarw"><button class="abar" id="abar" data-a="addp">+ Adicionar produto</button><button class="bcs" data-a="scan" aria-label="Ler código de barras"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 6h1.6v12H3zM6.2 6h.9v12h-.9zM8.7 6h2.2v12H8.7zM12.5 6h.9v12h-.9zM15 6h1.6v12H15zM18.2 6h.9v12h-.9zM20.4 6h.9v12h-.9z"/></svg></button></div>
+<div class="abarw"><button class="bcs mic" data-a="voice" aria-label="Adicionar por voz"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button class="abar" id="abar" data-a="addp">+ Adicionar produto</button><button class="bcs" data-a="scan" aria-label="Ler código de barras"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 6h1.6v12H3zM6.2 6h.9v12h-.9zM8.7 6h2.2v12H8.7zM12.5 6h.9v12h-.9zM15 6h1.6v12H15zM18.2 6h.9v12h-.9zM20.4 6h.9v12h-.9z"/></svg></button></div>
 <div class="pcard" id="lcard"><div class="pt" data-a="edit" style="cursor:pointer"><span id="lct">Adicionados</span><span class="chip" id="lcnt">0</span></div><div id="out"></div><div class="foot" id="ft"></div></div>
 </section>
 </main>
@@ -98,6 +99,13 @@
 <div id="scnf" hidden><label>Nome do produto</label><input id="scn" maxlength="60" placeholder="Escreve o nome para guardar" autocomplete="off"><button class="fillb" id="scy" style="width:100%;margin-top:8px">Adicionar produto</button></div>
 <label>Ou escreve o código</label><input id="sci" inputmode="numeric" maxlength="14" placeholder="Código de barras" autocomplete="off">
 <menu><button id="scx">Concluir</button><button class="pri" id="scg">Procurar</button></menu>
+</dialog>
+<dialog id="dvz">
+<h3>Adicionar por voz</h3>
+<div class="vzc"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div>
+<p class="note" id="vzm" style="text-align:center;margin:0"></p>
+<p id="vzt" aria-live="polite"></p>
+<menu><button id="vzx">Concluir</button><button class="pri" id="vzg">Falar</button></menu>
 </dialog>
 <dialog id="dq">
 <h3 id="dqt">Confirmar</h3>

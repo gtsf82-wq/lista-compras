@@ -118,7 +118,7 @@ const MCOL=["#EDB8CB","#F2CBA3","#F5E3AE","#D0E5B1","#B5DDC0","#B2DCD8","#B4D4EE
 let BK=new Date().getMonth();
 function rChart(){const n=new Date(),y=n.getFullYear(),cm=n.getMonth(),tot=Array(12).fill(0),bd=Array(12).fill(0);
  S.lists.forEach(l=>{const d=new Date(l.created);if(d.getFullYear()===y)bd[d.getMonth()]+=l.budget||0;
-  l.items.forEach(i=>{const d=new Date(Math.floor(i.id));if(d.getFullYear()===y)tot[d.getMonth()]+=(i.p||0)*q(i)})});
+  l.items.forEach(i=>{if(!i.d)return;const d=new Date(Math.floor(i.dt||i.id));if(d.getFullYear()===y)tot[d.getMonth()]+=(i.p||0)*q(i)})});
  const B=bud(),bt=bd.map(v=>B||v),r2=v=>Math.round(v*100)/100;
  const mx=Math.max(0,...tot,...bt);
  $("mch").innerHTML=MABR.map((m,k)=>{const v=r2(tot[k]),ex=bt[k]>0&&v>bt[k],h=mx?Math.max(v>0?6:3,v/mx*100):3,ln=bt[k]&&mx?bt[k]/mx*100:0;

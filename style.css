@@ -43,8 +43,8 @@ main:has(#v-set:not([hidden])){padding-bottom:96px}
 .scw{position:relative;border-radius:18px;overflow:hidden;background:#000;margin-top:10px}#scv{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .scl{position:absolute;left:8%;right:8%;top:50%;height:2px;background:#ff3b30;box-shadow:0 0 8px #ff3b30;opacity:.85}
 .bcs{right:auto;left:12px}.mic{left:auto;right:12px}
-.vzc{width:88px;height:88px;border-radius:50%;margin:16px auto 12px;display:grid;place-items:center;background:var(--g);color:#fff;transition:transform .2s}
-#dvz.on .vzc{animation:vzp 1.1s ease-in-out infinite}@keyframes vzp{50%{transform:scale(1.12);box-shadow:0 0 0 14px color-mix(in srgb,var(--g) 18%,transparent)}}
+.vzc{width:88px;height:88px;border-radius:50%;margin:26px auto 16px;display:grid;place-items:center;background:var(--g);color:#fff;transition:transform .2s}
+#dvz.vzon .vzc{animation:vzp 1.1s ease-in-out infinite}@keyframes vzp{50%{transform:scale(1.12);box-shadow:0 0 0 14px color-mix(in srgb,var(--g) 18%,transparent)}}
 #vzt{min-height:48px;margin:10px 0 0;text-align:center;font-size:18px;font-weight:600;line-height:1.3}
 .hr{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .sec{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:800;letter-spacing:-.02em;margin:28px 0 12px}

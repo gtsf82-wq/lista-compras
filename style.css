@@ -483,7 +483,7 @@ input:focus::placeholder,textarea:focus::placeholder{color:transparent!important
 #v-det.padd #fixdet .fcard{margin-top:12px;padding:12px;gap:10px;border-radius:26px}
 #v-det.padd #fixdet .nb{margin-top:14px}#v-det.padd #fixdet .nb button{height:52px;border-radius:26px;font-size:17px;width:100%}
 @keyframes dgin{from{opacity:0;transform:translateY(calc(-50% + 14px)) scale(.96)}to{opacity:1;transform:translateY(-50%)}}
-.obs{display:block;font-size:14px!important;font-style:italic;opacity:.85;margin-top:1px}
+.obs{display:block;font-size:14px!important;font-style:normal;opacity:.85;margin-top:1px}
 #di .ar select{flex:1;min-width:0}
 .pr3 .pv{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
 .pr3 .pv+.pi{display:none}

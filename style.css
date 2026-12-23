@@ -499,6 +499,11 @@ input:focus::placeholder,textarea:focus::placeholder{color:transparent!important
 .ctg .cv{margin-left:auto;color:var(--mute);transition:transform .25s}
 .ctg[aria-expanded=false] .cv{transform:rotate(-90deg)}
 .tb{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.fab{display:none;position:fixed;right:calc(max(0px,(100vw - 560px)/2) + 18px);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:40;width:58px;height:58px;border-radius:50%;border:0;padding:0;background:var(--g);color:#fff;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28);transition:transform .3s cubic-bezier(.2,.8,.2,1),bottom .3s cubic-bezier(.2,.8,.2,1)}
+.fab:active{transform:scale(.92)}
+html:has(#v-det.items:not([hidden]):not(.padd)) .fab{display:flex}
+.tb.tbh~.fab,.fab:has(+ .tb.tbh){bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+html[data-blur="on"]:has(dialog[open]) .fab{filter:blur(6px)}
 .tb.tbh{transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom,0px)))}
 #v-det.items #dhd{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);margin:0 -16px;padding:2px 16px 6px}
 #v-det.items #dhd::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(var(--bg),transparent);pointer-events:none}

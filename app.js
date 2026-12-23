@@ -258,12 +258,16 @@ function fitLists(){const v=$("v-lists");document.documentElement.style.overflow
 }
 function fitHome(){const v=$("v-home");if(v.hidden)return;let z=1.6;v.style.zoom=z;
  while(z>0.7&&document.documentElement.scrollHeight>window.innerHeight+1){z=Math.round((z-0.05)*100)/100;v.style.zoom=z}}
-function fitSet(){const v=$("v-set");if(v.hidden)return;const ks=[...v.children].filter(e=>!e.classList.contains("hb")),zz=z=>ks.forEach(e=>e.style.zoom=z);
- zz(1);let z=1;while(z>.6&&document.documentElement.scrollHeight>window.innerHeight+1){z=Math.round((z-.02)*100)/100;zz(z)}
- document.documentElement.style.overflow=document.documentElement.scrollHeight<=window.innerHeight+1?"hidden":""}
+function fitSet(){const v=$("v-set");if(v.hidden)return;const ks=[...v.children].filter(e=>!e.classList.contains("hb")),zz=z=>ks.forEach(e=>e.style.zoom=z),lim=()=>$("tb").getBoundingClientRect().top-10,ovf=()=>Math.max(document.documentElement.scrollHeight-window.innerHeight-1,ks[ks.length-1].getBoundingClientRect().bottom-lim());
+ zz(1);let z=1;while(z>.4&&ovf()>0){z=Math.round((z-.02)*100)/100;zz(z)}
+ document.documentElement.style.overflow=ovf()<=0?"hidden":""}
 function fitDet(){const v=$("v-det");if(v.hidden||v.classList.contains("items"))return;const f=$("fixdet");f.style.zoom=1;
  const hf=f.getBoundingClientRect().height,avail=v.getBoundingClientRect().height-8-($("ih").offsetHeight+14);
  f.style.zoom=Math.round(Math.max(.6,Math.min(1,avail/hf))*100)/100}
+try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("portrait").catch(()=>{})}catch(e){}
+["gesturestart","gesturechange","gestureend"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 addEventListener("resize",()=>{fitHome();fitDet();fitLists();fitSet()});
 const inF=e=>{const t=e.target&&e.target.nodeType===3?e.target.parentNode:e.target;return t&&t.closest&&t.closest("input,textarea")};
 document.addEventListener("contextmenu",e=>{if(!inF(e)||(e.target.classList&&e.target.classList.contains("acct")))e.preventDefault()});
@@ -401,11 +405,35 @@ async function scGot(code){if(/^\d{12}$/.test(code))code="0"+code;if(code===scLa
 $("scx").onclick=closeScan;$("dsc").addEventListener("cancel",e=>{e.preventDefault();closeScan()});
 $("scg").onclick=()=>{const c=$("sci").value.replace(/\D/g,"");if(c.length<8||c.length>14){$("scm").textContent="O código deve ter entre 8 e 14 números.";return}$("sci").value="";scLast="";scGot(c)};
 $("scy").onclick=()=>{const n=$("scn").value.trim();if(!n||!scPend){$("scn").focus();return}scAdd(scPend,{n,b:""})};
+const SRc=window.SpeechRecognition||window.webkitSpeechRecognition,NW={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10};
+let vzR=null,vzUsed=false;
+function vzParse(s){return s.replace(/[.!?]+$/,"").split(/\s*(?:,|;|\be\b|\bmais\b)\s*/i).map(x=>x.trim()).filter(Boolean).map(x=>{let q=1;const m=x.match(/^(\d{1,2})\s+(.+)/);
+ if(m){q=+m[1];x=m[2]}else{const w=x.split(/\s+/),k=NW[norm(w[0])];if(k&&w.length>1){q=k;x=w.slice(1).join(" ")}}
+ x=x.replace(/^(de|do|da|dos|das)\s+/i,"").trim();return x?{t:x.charAt(0).toUpperCase()+x.slice(1),q:Math.max(1,Math.min(99,q))}:null}).filter(Boolean)}
+function vzAdd(txt){const L=cur(),r=vzParse(txt);if(!L||!r.length){$("vzm").textContent="Não percebi nenhum produto. Toca em Falar para tentar outra vez.";return}
+ r.forEach(({t,q})=>{const it=L.items.find(i=>!i.d&&norm(i.t)===norm(t));
+  if(it)it.q=Math.min(99,it.q+q);else L.items.push({id:Date.now()+Math.random(),t,c:cat0(t,L),d:false,p:lp(norm(t)),q,m:""});
+  if(!S.hist.some(h=>norm(h)===norm(t)))S.hist=[t,...S.hist].slice(0,60)});
+ save();$("vzm").textContent="✓ Adicionado: "+r.map(x=>x.t+(x.q>1?" ×"+x.q:"")).join(", ")+"."}
+function vzStart(){vzUsed=false;$("vzt").textContent="";
+ try{if(vzR)vzR.abort()}catch(e){}
+ const r=vzR=new SRc;r.lang="pt-PT";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+ r.onstart=()=>{$("dvz").classList.add("on");$("vzm").textContent="A ouvir… Diz por exemplo: “leite, dois pães e 6 ovos”."};
+ r.onresult=e=>{let t="";for(const x of e.results)t+=x[0].transcript;$("vzt").textContent=t};
+ r.onerror=e=>{$("dvz").classList.remove("on");vzUsed=true;const c=e.error;
+  $("vzm").textContent=c==="not-allowed"||c==="service-not-allowed"?"Sem acesso ao microfone ou ao reconhecimento de voz. Autoriza nas definições do Safari, ou abre a app no Safari em vez do ecrã principal.":c==="no-speech"?"Não ouvi nada. Toca em Falar para tentar outra vez.":"Erro no reconhecimento de voz ("+c+")."};
+ r.onend=()=>{$("dvz").classList.remove("on");const t=$("vzt").textContent.trim();if(t&&!vzUsed){vzUsed=true;vzAdd(t)}};
+ try{r.start()}catch(e){$("vzm").textContent="Não foi possível iniciar o microfone."}}
+function openVoice(){if(!cur())return;$("vzt").textContent="";$("dvz").showModal();
+ if(!SRc){$("vzm").textContent="Este navegador não tem reconhecimento de voz. Abre a app no Safari.";return}vzStart()}
+function closeVoice(){try{if(vzR){vzUsed=true;vzR.abort()}}catch(e){}if($("dvz").open)$("dvz").close();render()}
+$("vzx").onclick=closeVoice;$("vzg").onclick=()=>{if(SRc)vzStart()};$("dvz").addEventListener("cancel",e=>{e.preventDefault();closeVoice()});
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-a]");if(!b)return;
  const a=b.dataset.a,id=+b.dataset.id,L=cur();let keep=false;
  if(a==="new")return openDlg(null);
  if(a==="scan")return openScan();
+ if(a==="voice")return openVoice();
  if(a==="edit")return openDlg(L);
  if(a==="tab"){S.view=b.dataset.v;S.open=null}
  else if(a==="open"){S.open=id;S.mode="items";S.sw=false}

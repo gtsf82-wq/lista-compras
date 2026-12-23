@@ -415,18 +415,18 @@ function vzAdd(txt){const L=cur(),r=vzParse(txt);if(!L||!r.length){$("vzm").text
   if(it)it.q=Math.min(99,it.q+q);else L.items.push({id:Date.now()+Math.random(),t,c:cat0(t,L),d:false,p:lp(norm(t)),q,m:""});
   if(!S.hist.some(h=>norm(h)===norm(t)))S.hist=[t,...S.hist].slice(0,60)});
  save();$("vzm").textContent="✓ Adicionado: "+r.map(x=>x.t+(x.q>1?" ×"+x.q:"")).join(", ")+"."}
-let vzW=0,vzGot=0;
-function vzFall(m){clearTimeout(vzW);try{if(vzR){vzUsed=true;vzR.abort()}}catch(e){}$("dvz").classList.remove("on");$("vzm").textContent=m||"A voz direta não funciona aqui. Toca no campo e usa o microfone do teclado para ditar.";setTimeout(()=>{try{$("vzi").focus()}catch(e){}},50)}
+let vzW=0,vzGot=0,vzRt=0;
+function vzFall(m){clearTimeout(vzW);try{if(vzR){vzUsed=true;vzR.abort()}}catch(e){}$("dvz").classList.remove("vzon");$("vzm").textContent=m||"A voz direta não funciona aqui. Toca no campo e usa o microfone do teclado para ditar.";setTimeout(()=>{try{$("vzi").focus()}catch(e){}},50)}
 function vzStart(){vzUsed=false;vzGot=0;clearTimeout(vzW);$("vzt").textContent="";
  try{if(vzR)vzR.abort()}catch(e){}
  const r=vzR=new SRc;r.lang="pt-PT";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
- r.onstart=()=>{vzGot=1;clearTimeout(vzW);vzW=setTimeout(()=>{if(!$("vzt").textContent)vzFall("Não ouvi nada. Fala outra vez ou usa o microfone do teclado.")},9000);$("dvz").classList.add("on");$("vzm").textContent="A ouvir… Diz por exemplo: “leite, dois pães e 6 ovos”."};
+ r.onstart=()=>{vzGot=1;clearTimeout(vzW);vzW=setTimeout(()=>{if(!$("vzt").textContent)vzFall("Não ouvi nada. Fala outra vez ou usa o microfone do teclado.")},9000);$("dvz").classList.add("vzon");$("vzm").textContent="A ouvir… Diz por exemplo: “leite, dois pães e 6 ovos”."};
  r.onresult=e=>{clearTimeout(vzW);let t="";for(const x of e.results)t+=x[0].transcript;$("vzt").textContent=t};
- r.onerror=e=>{clearTimeout(vzW);const c=e.error;if(c==="aborted")return;vzFall(c==="no-speech"?"Não ouvi nada. Toca em Falar ou usa o microfone do teclado.":"A voz direta não está disponível ("+c+"). Usa o microfone do teclado no campo abaixo.")};
- r.onend=()=>{clearTimeout(vzW);$("dvz").classList.remove("on");const t=$("vzt").textContent.trim();if(t&&!vzUsed){vzUsed=true;vzAdd(t)}};
+ r.onerror=e=>{clearTimeout(vzW);const c=e.error;if(c==="aborted")return;if(c==="audio-capture"&&!vzRt){vzRt=1;setTimeout(vzStart,500);return}vzFall(c==="no-speech"?"Não ouvi nada. Toca em Falar ou usa o microfone do teclado.":"A voz direta não está disponível ("+c+"). Usa o microfone do teclado no campo abaixo.")};
+ r.onend=()=>{clearTimeout(vzW);$("dvz").classList.remove("vzon");const t=$("vzt").textContent.trim();if(t&&!vzUsed){vzUsed=true;vzAdd(t)}};
  vzW=setTimeout(()=>{if(!vzGot)vzFall()},3500);
  try{r.start()}catch(e){vzFall()}}
-function openVoice(){if(!cur())return;$("vzt").textContent="";$("dvz").showModal();
+function openVoice(){if(!cur())return;vzRt=0;$("vzt").textContent="";$("dvz").showModal();
  if(!SRc){vzFall("Este navegador não tem reconhecimento de voz. Usa o microfone do teclado no campo abaixo.");return}vzStart()}
 function closeVoice(){clearTimeout(vzW);try{if(vzR){vzUsed=true;vzR.abort()}}catch(e){}if($("dvz").open)$("dvz").close();render()}
 $("vzi").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const v=$("vzi").value.trim();if(v){vzAdd(v);$("vzi").value=""}}});

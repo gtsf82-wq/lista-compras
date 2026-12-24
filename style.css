@@ -38,7 +38,7 @@ main:has(#v-set:not([hidden])){padding-bottom:96px}
 #v-det .ih .sub{display:block;margin-top:6px;font-size:17px;line-height:21px;font-weight:500;letter-spacing:0;opacity:.92;color:#fff}
 #v-det .ih .ibk{width:42px;height:42px;margin-top:-5px}
 #v-det .ih .ptr{margin-top:-5px}
-.abarw{display:none;position:relative;margin:0 0 6px}#v-det.items .abarw{display:block}.abarw .abar{margin:0}
+.abarw{display:none;position:relative;margin:0 0 6px}#v-det.items .abarw{display:none}.abarw .abar{margin:0}
 .bcs{z-index:2;position:absolute;right:12px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--g);display:grid;place-items:center;cursor:pointer;padding:0}.bcs:active{background:color-mix(in srgb,var(--g) 14%,transparent)}
 .scw{position:relative;border-radius:18px;overflow:hidden;background:#000;margin-top:10px}#scv{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .scl{position:absolute;left:8%;right:8%;top:50%;height:2px;background:#ff3b30;box-shadow:0 0 8px #ff3b30;opacity:.85}
@@ -549,7 +549,7 @@ div.ctg .cv{width:22px;height:22px;margin:0 14px 0 auto}
 .ctg .dh svg{stroke-width:1.7}
 .ordi,.ordi.a{color:var(--mute)!important}
 .ctg .dh{color:var(--g);opacity:.55}
-#v-det.items #dhd{padding-bottom:0}
+#v-det.items #dhd{padding-bottom:4px}
 #v-det.items #dhd .abarw{margin-bottom:0}
 #v-det.items #dhd::after{height:8px}
 #out .ordb{margin-top:0}

@@ -218,6 +218,16 @@ html{background:var(--bg)}
 .sub2{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
 .pf input{flex:1;min-width:0;width:auto;height:auto;padding:0;border:0;border-radius:0;background:none;font:inherit;font-size:17px;color:var(--ink);outline:none}
 .pf input::placeholder{color:var(--mute);opacity:1}
+.pmic{flex:none;width:34px;height:34px;margin-right:-8px;border:0;border-radius:50%;background:none;color:var(--g);display:grid;place-items:center;padding:0;cursor:pointer}
+.pmic:active{background:var(--gs)}
+.pwave{display:none;position:absolute;inset:0;align-items:center;gap:8px;padding:0 6px 0 18px;border-radius:inherit;background:var(--surf)}
+.pf.lis .pwave{display:flex}.pf.lis input,.pf.lis .pmic{visibility:hidden}
+.pwave .bars{flex:1;display:flex;align-items:center;justify-content:space-between;height:26px;min-width:0}
+.pwave .bars i{display:block;width:3px;height:100%;border-radius:2px;background:var(--ink);opacity:.75;transform:scaleY(.18);animation:pwv 1s ease-in-out infinite}
+@keyframes pwv{0%,100%{transform:scaleY(.18)}50%{transform:scaleY(.95)}}
+.pwb{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:var(--gs);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.pwb.ok{background:var(--g);color:#fff}
+@media (prefers-reduced-motion:reduce){.pwave .bars i{animation:none;transform:scaleY(.5)}}
 .pf input:focus,.pf input:focus-visible,.fld input:focus-visible,.ri:focus-visible{outline:none}
 .fcard.dv{margin-top:0}
 .pt{display:flex;justify-content:space-between;align-items:center}

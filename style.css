@@ -497,7 +497,9 @@ input:focus::placeholder,textarea:focus::placeholder{color:transparent!important
 #v-det .stp span{font-weight:400}
 #v-det .stp button{font-weight:400}
 .ctg{width:calc(100% - 12px);border:0;background:none;font:inherit;font-size:15px;color:var(--g);cursor:pointer;text-align:left;padding:6px 0;-webkit-tap-highlight-color:transparent}
-.ctg .cn{font-size:12px;font-weight:700;color:var(--g);background:var(--gs);border-radius:99px;padding:2px 9px}
+.ctg .cnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctg .cva{font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;flex:none}
+.ctg .cn{flex:none;font-size:12px;font-weight:700;color:var(--g);background:var(--gs);border-radius:99px;padding:2px 9px}
 .ctg .cv{margin-left:auto;color:var(--mute);transition:transform .25s}
 .ctg[aria-expanded=false] .cv{transform:rotate(-90deg)}
 .tb{transition:transform .3s cubic-bezier(.2,.8,.2,1)}

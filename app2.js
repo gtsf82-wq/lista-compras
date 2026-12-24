@@ -87,6 +87,22 @@ function vzStart(){vzUsed=false;vzGot=0;clearTimeout(vzW);$("vzt").textContent="
  try{r.start()}catch(e){vzFall()}}
 function openVoice(){if(!cur())return;vzRt=0;$("vzt").textContent="";$("dvz").showModal();
  if(!SRc){vzFall("Este navegador não tem reconhecimento de voz. Usa o microfone do teclado no campo abaixo.");return}vzStart()}
+let pdR=null,pdT="",pdCancel=false,pdRt=0,pdOn=false;
+function pdOff(){pdOn=false;$("pn").closest(".pf").classList.remove("lis")}
+function pdKill(){pdCancel=true;try{if(pdR)pdR.abort()}catch(e){}pdR=null;pdOff()}
+function pdFill(t){t=t.trim().replace(/[.!?]+$/,"");if(!t)return;const a=vzParse(t);let n;if(a.length===1){n=a[0].t;if(a[0].q>1)setQ(a[0].q)}else n=t.charAt(0).toUpperCase()+t.slice(1);$("pn").value=n;$("pn").dispatchEvent(new Event("input",{bubbles:true}))}
+function pdFall(m){pdKill();const i=$("pn");i.placeholder=m||"Usa o microfone do teclado";setTimeout(()=>{try{i.focus()}catch(e){}},50)}
+function pdStart(){if(!SRc){pdFall();return}
+ pdT="";pdCancel=false;try{if(pdR)pdR.abort()}catch(e){}
+ const r=pdR=new SRc;r.lang="pt-PT";r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+ r.onstart=()=>{pdOn=true;$("pn").closest(".pf").classList.add("lis");$("sg").hidden=true};
+ r.onresult=e=>{let t="";for(const x of e.results)t+=x[0].transcript+" ";pdT=t};
+ r.onerror=e=>{const c=e.error;if(c==="aborted")return;if(c==="audio-capture"&&!pdRt){pdRt=1;pdCancel=true;setTimeout(pdStart,500);return}pdCancel=true;pdFall(c==="no-speech"?"Não ouvi nada. Toca no microfone":"Usa o microfone do teclado")};
+ r.onend=()=>{if(pdR!==r)return;pdR=null;const ok=!pdCancel&&pdOn;pdOff();if(ok)pdFill(pdT)};
+ try{r.start()}catch(e){pdFall()}}
+$("pmic").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();pdRt=0;pdStart()});
+$("pwx").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();pdKill()});
+$("pwk").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(pdR){try{pdR.stop()}catch(x){pdKill()}}else pdOff()});
 function closeVoice(){clearTimeout(vzW);try{if(vzR){vzUsed=true;vzR.abort()}}catch(e){}if($("dvz").open)$("dvz").close();render()}
 $("vzi").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const v=$("vzi").value.trim();if(v){vzAdd(v);$("vzi").value=""}}});
 $("vzx").onclick=()=>{const v=$("vzi").value.trim();if(v)vzAdd(v);$("vzi").value="";closeVoice()};$("vzg").onclick=()=>{if(SRc)vzStart();else vzFall()};$("dvz").addEventListener("cancel",e=>{e.preventDefault();closeVoice()});

@@ -1,5 +1,5 @@
 // Cache para funcionar sem ligação. Ao alterar ficheiros, muda o número da versão.
-const V="compras-1.2.1";
+const V="compras-1.2.2";
 const CORE=["./","index.html","style.css","app.js","app2.js","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(CORE.map(u=>fetch(new Request(u,{cache:"reload"})).then(r=>{if(!r.ok)throw 0;return c.put(u,r)})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

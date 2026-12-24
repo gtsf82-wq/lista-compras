@@ -374,5 +374,5 @@ document.addEventListener("pointerdown",e=>{if(e.target.closest("#sg,#pn,#abar")
 document.addEventListener("focusin",e=>{const x=e.target;if(x.id!=="pn"&&!x.closest("#sg"))$("sg").hidden=true});
 ["pn","pp","pm","po"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")add()}));
 $("pad").onclick=add;$("pxk").onclick=()=>{if(!$("pn").value.trim()){$("pn").focus();return}add();padd(false);$("pn").blur()};
-const padd=o=>{$("v-det").classList.toggle("padd",!!o);if(!o){$("sg").hidden=true;pReset()}};
+const padd=o=>{$("v-det").classList.toggle("padd",!!o);if(!o){$("sg").hidden=true;pReset();if(typeof pdKill==="function")pdKill()}};
 $("pbk").addEventListener("click",()=>padd(false));

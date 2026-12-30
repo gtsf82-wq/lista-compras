@@ -29,7 +29,7 @@ const COL=["#C1857B", "#C1957B", "#C1A67B", "#C1B77B", "#BAC17B", "#AAC17B", "#9
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.lists)S={lists:[],hist:[]};
 const UMAP={G:"Grama",L:"Litro",Ml:"Mililitro",Un:"Unidade",Saco:"Pacote"};S.lists.forEach(l=>l.items.forEach(i=>{if(i.u&&UMAP[i.u])i.u=UMAP[i.u]}));
-S.hist=S.hist||[];S.led=S.led||[];S.theme=S.theme||"auto";S.view=S.view||"home";S.open=null;S.rp=S.rp||"r";S.yr=new Date().getFullYear();S.mb=S.mb||{};S.cfg=Object.assign({blur:true,autocat:true,sugg:true,store:"",budget:0,start:"",end:"",cur:"EUR",tr:25},S.cfg||{});
+S.hist=S.hist||[];S.led=S.led||[];S.nt=Object.assign({rem:0,bud:0,pend:"off",last:""},S.nt||{});S.theme=S.theme||"auto";S.view=S.view||"home";S.open=null;S.rp=S.rp||"r";S.yr=new Date().getFullYear();S.mb=S.mb||{};S.cfg=Object.assign({blur:true,autocat:true,sugg:true,store:"",budget:0,start:"",end:"",cur:"EUR",tr:25},S.cfg||{});
 if(S.cfg.trd!==2){S.cfg.tr=25;S.cfg.trd=2}
 const _d=new Date(),_k=_d.getFullYear()+"-"+String(_d.getMonth()+1).padStart(2,"0");
 if(!S.cfg.budget&&S.mb[_k])S.cfg.budget=S.mb[_k];
@@ -164,7 +164,7 @@ function render(){
  ["home","lists","res","set","det"].forEach(x=>$("v-"+x).hidden=x!==v);
  $("tb").hidden=false;
  document.querySelectorAll("#tb button").forEach(b=>b.classList.toggle("a",b.dataset.v===(v==="det"?"lists":v)));
- document.querySelectorAll(".tseg button").forEach(b=>b.classList.toggle("a",b.dataset.v===S.theme));
+ document.querySelectorAll(".tseg button").forEach(b=>b.classList.toggle("a",b.dataset.v===S.theme));if(typeof ntUI==="function"){ntUI();ntBud()}
  $("rtr").value=S.cfg.tr;
  document.documentElement.dataset.blur="on";document.documentElement.dataset.theme=S.theme;applyTr();applyColor();
  if(v==="home")rHome();
@@ -176,6 +176,29 @@ function render(){
  fitLists();fitSet();setIc();
  save()}
 $("out").addEventListener("click",e=>{const g=e.target.closest("#cg");if(!g)return;S.cc=!S.cc;g.setAttribute("aria-expanded",S.cc);$("cb").classList.toggle("o",S.cc);save()});
+
+/* ===== Notificações ===== */
+const NSUP="Notification" in window;
+function ntToast(t,b){const e=$("ntoast");$("ntt").textContent=t;$("ntb").textContent=b||"";e.classList.add("shw");clearTimeout(ntToast.h);ntToast.h=setTimeout(()=>e.classList.remove("shw"),6500)}
+$("ntoast").addEventListener("click",()=>$("ntoast").classList.remove("shw"));
+async function ntSys(t,b,tag){try{if(!NSUP||Notification.permission!=="granted")return false;const o={body:b,tag,icon:"icon-192.png?v=123"};const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification)await reg.showNotification(t,o);else new Notification(t,o);return true}catch(e){return false}}
+function notify(t,b,tag){if(document.visibilityState==="visible")ntToast(t,b);else ntSys(t,b,tag)}
+const pendN=L=>L.items.filter(i=>!i.d).length;
+function ntRem(){if(!S.nt.rem)return;const n=Date.now();let ch=0;S.lists.forEach(L=>{if(L.rem&&!L.remDone&&L.rem<=n){L.remDone=true;ch=1;const k=pendN(L);notify("Lembrete: "+L.name,k?k+(k===1?" produto por comprar":" produtos por comprar"):"Hora de ir às compras","rem"+L.id)}});if(ch)save()}
+function ntBud(){let ch=0;S.lists.forEach(L=>{const B=L.budget||0;if(!(B>0)){return}const tot=L.items.reduce((x,i)=>x+(i.p||0)*q(i),0),pc=tot/B,lv=pc>=1?2:pc>=.8?1:0;if(L.nb===undefined){L.nb=lv;ch=1;return}if(lv!==L.nb){if(lv>L.nb&&S.nt.bud)notify(lv===2?"Orçamento ultrapassado":"Orçamento quase no limite",L.name+": "+eur(tot)+" de "+eur(B)+" ("+Math.round(pc*100)+"%)","bud"+L.id);L.nb=lv;ch=1}});if(ch)save()}
+function ntPend(){if(S.nt.pend==="off")return;const d=new Date();if(d.getHours()<18)return;if(S.nt.pend==="weekly"&&d.getDay()!==0)return;const key=d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());if(S.nt.last===key)return;S.nt.last=key;const ls=S.lists.filter(L=>pendN(L)>0),k=ls.reduce((x,L)=>x+pendN(L),0);save();if(k)notify("Produtos por comprar",k+(k===1?" produto":" produtos")+" em "+ls.length+(ls.length===1?" lista":" listas"),"pend")}
+function ntTick(){try{ntRem();ntPend();ntBud()}catch(e){}}
+function ntUI(){const n=S.nt;document.querySelectorAll("#nseg button").forEach(b=>{const k=b.dataset.nt;b.classList.toggle("a",k==="pend"?n.pend!=="off":!!n[k])});$("npb").textContent="Por comprar"+(n.pend==="daily"?" · diário":n.pend==="weekly"?" · semanal":"");
+ const any=n.rem||n.bud||n.pend!=="off";$("nm").textContent=!NSUP?"Neste navegador os avisos só aparecem dentro da app. No iPhone, adiciona a app ao ecrã principal.":Notification.permission==="denied"?"As notificações estão bloqueadas. Ativa-as nas definições do iPhone; os avisos aparecem na app.":any?(Notification.permission==="granted"?"Avisos ativos com a app aberta ou em segundo plano.":"Toca de novo para permitir as notificações."):"Toca para ativar. Os avisos precisam da app aberta ou em segundo plano."}
+async function ntAsk(){if(NSUP&&Notification.permission==="default"){try{await Notification.requestPermission()}catch(e){}}}
+$("nseg").addEventListener("click",async e=>{const b=e.target.closest("button[data-nt]");if(!b)return;const k=b.dataset.nt;
+ if(k==="pend")S.nt.pend=S.nt.pend==="off"?"daily":S.nt.pend==="daily"?"weekly":"off";else S.nt[k]=S.nt[k]?0:1;
+ save();ntUI();if(b.classList.contains("a")){await ntAsk();ntUI()}ntTick()});
+function vdr(){const v=$("dr").value;$("vdr").textContent=v?new Date(v).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).replace(",", " ·"):"Lembrete";$("vdr").classList.toggle("ph",!v);$("drc").hidden=!v}
+$("dr").addEventListener("change",vdr);$("drc").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();$("dr").value="";vdr()});
+const toLoc=t=>{const d=new Date(t);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"T"+p2(d.getHours())+":"+p2(d.getMinutes())};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)ntTick()});
+setInterval(ntTick,30000);setTimeout(()=>{ntUI();ntTick()},1500);
 let ed=null;
 function openDlg(l){ed=l;
  $("dt").textContent=l?"Editar lista":"Nova lista";$("dsub").textContent=l?"Altera o nome, o orçamento ou o supermercado":"Nome, orçamento e supermercado";$("dsy").textContent=SYM[S.cfg.cur]||"€";
@@ -184,10 +207,12 @@ function openDlg(l){ed=l;
  $("ds").value=sv||"";vds();
  
  $("db").value=l&&l.budget?eur(l.budget):"";
+ $("dr").value=l&&l.rem?toLoc(l.rem):"";vdr();
  $("dd").hidden=!l||!!l.perm;$("dfl").hidden=!l;$("dok").textContent=l?"Guardar":"Criar lista";
  dHint();$("dg").showModal()}
 $("dok").onclick=()=>{
- const o={name:$("dn").value.trim()||"Compras",store:$("ds").value.trim(),budget:num($("db").value),autocat:ed?ed.autocat!==false:true,sugg:ed?ed.sugg!==false:true};
+ const o={name:$("dn").value.trim()||"Compras",store:$("ds").value.trim(),budget:num($("db").value),autocat:ed?ed.autocat!==false:true,sugg:ed?ed.sugg!==false:true,rem:$("dr").value?new Date($("dr").value).getTime():0};
+ if(o.rem&&(!ed||ed.rem!==o.rem)){o.remDone=false;if(!S.nt.rem){S.nt.rem=1;ntAsk().then(ntUI)}}
  if(ed)Object.assign(ed,o);
  else{const l={id:Date.now(),items:[],created:Date.now(),...o};S.lists.unshift(l);S.open=l.id;S.mode="items";S.popAdd=1}
  $("dg").close();render();if(S.popAdd){S.popAdd=0;padd(true)}};

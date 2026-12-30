@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Compras">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=122" data-light="icon-180.png?v=122" data-dark="icon-180-dark.png?v=122">
-<link rel="icon" type="image/png" href="icon-192.png?v=122" data-light="icon-192.png?v=122" data-dark="icon-192-dark.png?v=122">
+<link rel="apple-touch-icon" href="icon-180.png?v=123" data-light="icon-180.png?v=123" data-dark="icon-180-dark.png?v=123">
+<link rel="icon" type="image/png" href="icon-192.png?v=123" data-light="icon-192.png?v=123" data-dark="icon-192-dark.png?v=123">
 <meta name="theme-color" content="#2F7DE1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -52,10 +52,13 @@
 <div class="ps">Cor</div>
 <div class="bx"><div class="swr"><button class="sc" data-a="col" data-v="#2F7DE1" style="background:#2F7DE1" aria-label="Azul"></button><button class="sc" data-a="col" data-v="#3F9A3C" style="background:#3F9A3C" aria-label="Verde"></button><button class="sc" data-a="col" data-v="#7E57C2" style="background:#7E57C2" aria-label="Roxo"></button><button class="sc" data-a="col" data-v="#D6479A" style="background:#D6479A" aria-label="Rosa"></button><button class="sc" data-a="col" data-v="#D9432B" style="background:#D9432B" aria-label="Vermelho"></button><button class="sc" data-a="col" data-v="#1F9E9A" style="background:#1F9E9A" aria-label="Turquesa"></button><label class="sc scc" id="ccl" aria-label="Escolher outra cor"><input type="color" id="ccu" value="#3f9a3c"></label></div></div>
 </div>
+<div class="gh">Notificações</div>
+<div class="bx"><div class="xseg" id="nseg"><button data-nt="rem">Lembretes</button><button data-nt="bud">Orçamento</button><button data-nt="pend" id="npb">Por comprar</button></div></div>
+<div class="gf" id="nm" role="status"></div>
 <div class="gh">Exportar</div>
 <div class="bx"><div class="xseg"><button data-a="ex" data-v="pdf">PDF</button><button data-a="ex" data-v="excel">EXCEL</button><button data-a="ex" data-v="html">HTML</button></div></div>
 <div class="gf" id="xm" role="status"></div>
-<div class="abt"><div>Versão 1.2.2</div><div>Desenvolvedor: Le Mag</div></div>
+<div class="abt"><div>Versão 1.2.3</div><div>Desenvolvedor: Le Mag</div></div>
 </section>
 
 <section id="v-det" hidden>
@@ -137,12 +140,14 @@
 <div class="ar" style="margin-top:14px"><button class="fillb" style="margin:0" id="dcc">Fechar</button></div>
 </dialog>
 
+<div class="ntoast" id="ntoast" role="status" aria-live="polite"><b id="ntt"></b><span id="ntb"></span></div>
 <dialog id="dg">
 <div class="hero2"><div class="ht"><b id="dt">Nova lista</b><span id="dsub">Nome, orçamento e supermercado</span></div><button class="xb" id="dx" aria-label="Voltar às listas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div>
 <div class="fcard">
 <label class="pf"><input id="dn" placeholder="Nome da lista" autocomplete="off" aria-label="Nome da lista"><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></label>
 <label class="pf"><input id="db" inputmode="decimal" placeholder="Orçamento" autocomplete="off" aria-label="Orçamento"><span class="pi sy" id="dsy">€</span></label>
 <label class="pf"><span class="pv ph" id="vds">Supermercado</span><svg class="pi" viewBox="0 0 24 24" fill="currentColor"><path d="M5 8h14l-7 8z"/></svg><select id="ds" aria-label="Supermercado"><option value="">Nenhum</option><option>Continente</option><option>Pingo Doce</option><option>Mercadona</option><option>Froiz</option></select></label>
+<label class="pf" id="drw"><span class="pv ph" id="vdr">Lembrete</span><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0"/></svg><input id="dr" type="datetime-local" aria-label="Lembrete"><button type="button" class="drc" id="drc" aria-label="Remover lembrete" hidden>×</button></label>
 <p class="note" id="dh"></p>
 <button class="fillb" id="dfl">Preencher até ao orçamento</button>
 </div>

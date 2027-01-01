@@ -181,7 +181,7 @@ $("out").addEventListener("click",e=>{const g=e.target.closest("#cg");if(!g)retu
 const NSUP="Notification" in window;
 function ntToast(t,b){const e=$("ntoast");$("ntt").textContent=t;$("ntb").textContent=b||"";e.classList.add("shw");clearTimeout(ntToast.h);ntToast.h=setTimeout(()=>e.classList.remove("shw"),6500)}
 $("ntoast").addEventListener("click",()=>$("ntoast").classList.remove("shw"));
-async function ntSys(t,b,tag){try{if(!NSUP||Notification.permission!=="granted")return false;const o={body:b,tag,icon:"icon-192.png?v=123"};const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification)await reg.showNotification(t,o);else new Notification(t,o);return true}catch(e){return false}}
+async function ntSys(t,b,tag){try{if(!NSUP||Notification.permission!=="granted")return false;const o={body:b,tag,icon:"icon-192.png?v=124"};const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification)await reg.showNotification(t,o);else new Notification(t,o);return true}catch(e){return false}}
 function notify(t,b,tag){if(document.visibilityState==="visible")ntToast(t,b);else ntSys(t,b,tag)}
 const pendN=L=>L.items.filter(i=>!i.d).length;
 function ntRem(){if(!S.nt.rem)return;const n=Date.now();let ch=0;S.lists.forEach(L=>{if(L.rem&&!L.remDone&&L.rem<=n){L.remDone=true;ch=1;const k=pendN(L);notify("Lembrete: "+L.name,k?k+(k===1?" produto por comprar":" produtos por comprar"):"Hora de ir às compras","rem"+L.id)}});if(ch)save()}
@@ -288,8 +288,13 @@ function fitLists(){const v=$("v-lists");document.documentElement.style.overflow
  const ap=z=>{a.style.transformOrigin="top left";a.style.transform=z<1?"scale("+z+")":"";a.style.width=(100/z)+"%";a.style.marginBottom="0px";const nat=a.offsetHeight;a.style.marginBottom=(-nat*(1-z))+"px";return a.getBoundingClientRect().bottom<=lim};
  if(!ap(1)){let lo=.5,hi=1;ap(lo);for(let i=0;i<8;i++){const m=(lo+hi)/2;if(ap(m))lo=m;else hi=m}ap(lo)}
 }
-function fitHome(){const v=$("v-home");if(v.hidden)return;let z=1.6;v.style.zoom=z;
- while(z>0.7&&document.documentElement.scrollHeight>window.innerHeight+1){z=Math.round((z-0.05)*100)/100;v.style.zoom=z}}
+function fitHome(){const v=$("v-home");if(v.hidden)return;const D=document.documentElement,mc=v.querySelector(".mcard");let z=1.6;
+ v.style.marginBottom="";v.style.setProperty("--bwh","176px");v.style.zoom=z;
+ while(z>0.7&&D.scrollHeight>window.innerHeight+1){z=Math.round((z-0.05)*100)/100;v.style.zoom=z}
+ /* o gráfico ocupa o espaço livre até à barra de menu */
+ const free=$("tb").offsetTop-16-(mc.getBoundingClientRect().bottom+window.scrollY);
+ v.style.setProperty("--bwh",Math.max(110,Math.min(420,Math.floor(176+free/z)))+"px");
+ const ov=D.scrollHeight-window.innerHeight;if(ov>0)v.style.marginBottom=-Math.ceil(ov/z)+"px"}
 function fitSet(){const v=$("v-set");if(v.hidden)return;const ks=[...v.children].filter(e=>!e.classList.contains("hb")),zz=z=>ks.forEach(e=>e.style.zoom=z),lim=()=>$("tb").getBoundingClientRect().top-10,ovf=()=>Math.max(document.documentElement.scrollHeight-window.innerHeight-1,ks[ks.length-1].getBoundingClientRect().bottom-lim());
  zz(1);let z=1;while(z>.4&&ovf()>0){z=Math.round((z-.02)*100)/100;zz(z)}
  document.documentElement.style.overflow=ovf()<=0?"hidden":""}
@@ -347,8 +352,12 @@ function ask(msg,ok,danger){return new Promise(res=>{const d=$("dq");$("dqm").te
 const permMsg=()=>{ask("Esta lista de exemplo é permanente e não pode ser apagada nem arquivada.","OK")};
 const delList=id=>{const l=S.lists.find(x=>x.id===id);if(!l){render();return}if(l.perm){render();permMsg();return}
  ask("Apagar a lista “"+l.name+"”? Esta ação não pode ser desfeita.","Apagar",true).then(y=>{if(y)S.lists=S.lists.filter(x=>x.id!==id);render()})};
+const dupList=id=>{const l=S.lists.find(x=>x.id===id);if(!l)return;const t=Date.now(),c=JSON.parse(JSON.stringify(l));
+ delete c.perm;delete c.arch;delete c.archAt;delete c.rem;delete c.remDone;delete c.nb;
+ c.id=t;c.created=t;c.name=l.name+" (cópia)";c.items=l.items.map((i,k)=>{const n=Object.assign({},i);n.id=t+k+1;n.d=false;delete n.dt;return n});
+ S.lists.splice(S.lists.indexOf(l)+1,0,c);render();ntToast("Lista duplicada",c.name)};
 const arcList=id=>{const l=S.lists.find(x=>x.id===id);if(l&&l.perm){render();permMsg();return}if(l){l.arch=!l.arch;if(l.arch)l.archAt=Date.now()}render()};
-const slw=(l)=>`<div class="sw sl${l.arch?" arc":""}"><span class="bgd bg-d">Apagar</span><span class="bgd bg-a">${l.arch?"Restaurar":"Arquivar"}</span>${card(l)}</div>`;
+const slw=(l)=>`<div class="sw sl${l.arch?" arc":""}"><span class="bgd bg-d">Apagar</span><span class="bgd bg-a">${l.arch?"Restaurar":"Arquivar"}</span><span class="bgd bg-c">Duplicar</span>${card(l)}</div>`;
 function rLists(){rStats();const act=S.lists.filter(l=>!l.arch),arc=S.lists.filter(l=>l.arch);
  $("all").innerHTML=(act.length?act.map(slw).join(""):emptyL)+(arc.length?`<h2 class="sec">Arquivadas <span class="chip">${arc.length}</span></h2>`+arc.map(slw).join(""):"")}
 const lp=k=>{let r=0,t=0;S.lists.forEach(l=>l.items.forEach(i=>{if(i.p&&norm(i.t)===k&&i.id>t){t=i.id;r=i.p}}));return r};

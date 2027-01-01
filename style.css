@@ -458,7 +458,10 @@ h2.gh span{color:var(--mute);font-weight:400}
 #drw .drc{position:absolute;right:42px;top:50%;transform:translateY(-50%);z-index:3;width:28px;height:28px;border:0;border-radius:50%;background:var(--gs);color:var(--ink);font-size:18px;line-height:1;padding:0;cursor:pointer}
 #drw .drc[hidden]{display:none}
 .ntoast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);width:min(92vw,420px);box-sizing:border-box;z-index:300;background:var(--surf-s);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:2px;pointer-events:none}
+.ntoast:not(.shw){visibility:hidden;box-shadow:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
 .ntoast.shw{transform:translate(-50%,0);pointer-events:auto}
+/* fundo do ecrã até ao topo, por trás da barra de estado */
+html{background:var(--bg)}body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:35;pointer-events:none}
 .ntoast b{font-size:15px}.ntoast span{font-size:13px;color:var(--mute)}
 .xseg{display:flex;gap:10px}
 .xseg button{flex:1;height:56px;border-radius:22px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:800;font-size:15px;letter-spacing:.14em}

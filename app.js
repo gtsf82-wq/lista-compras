@@ -181,7 +181,7 @@ $("out").addEventListener("click",e=>{const g=e.target.closest("#cg");if(!g)retu
 const NSUP="Notification" in window;
 function ntToast(t,b){const e=$("ntoast");$("ntt").textContent=t;$("ntb").textContent=b||"";e.classList.add("shw");clearTimeout(ntToast.h);ntToast.h=setTimeout(()=>e.classList.remove("shw"),6500)}
 $("ntoast").addEventListener("click",()=>$("ntoast").classList.remove("shw"));
-async function ntSys(t,b,tag){try{if(!NSUP||Notification.permission!=="granted")return false;const o={body:b,tag,icon:"icon-192.png?v=124"};const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification)await reg.showNotification(t,o);else new Notification(t,o);return true}catch(e){return false}}
+async function ntSys(t,b,tag){try{if(!NSUP||Notification.permission!=="granted")return false;const o={body:b,tag,icon:"icon-192.png?v=125"};const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification)await reg.showNotification(t,o);else new Notification(t,o);return true}catch(e){return false}}
 function notify(t,b,tag){if(document.visibilityState==="visible")ntToast(t,b);else ntSys(t,b,tag)}
 const pendN=L=>L.items.filter(i=>!i.d).length;
 function ntRem(){if(!S.nt.rem)return;const n=Date.now();let ch=0;S.lists.forEach(L=>{if(L.rem&&!L.remDone&&L.rem<=n){L.remDone=true;ch=1;const k=pendN(L);notify("Lembrete: "+L.name,k?k+(k===1?" produto por comprar":" produtos por comprar"):"Hora de ir às compras","rem"+L.id)}});if(ch)save()}
@@ -289,11 +289,11 @@ function fitLists(){const v=$("v-lists");document.documentElement.style.overflow
  if(!ap(1)){let lo=.5,hi=1;ap(lo);for(let i=0;i<8;i++){const m=(lo+hi)/2;if(ap(m))lo=m;else hi=m}ap(lo)}
 }
 function fitHome(){const v=$("v-home");if(v.hidden)return;const D=document.documentElement,mc=v.querySelector(".mcard");let z=1.6;
- v.style.marginBottom="";v.style.setProperty("--bwh","176px");v.style.zoom=z;
+ v.style.marginBottom="";v.style.setProperty("--bwh","162px");v.style.zoom=z;
  while(z>0.7&&D.scrollHeight>window.innerHeight+1){z=Math.round((z-0.05)*100)/100;v.style.zoom=z}
  /* o gráfico ocupa o espaço livre até à barra de menu */
- const free=$("tb").offsetTop-16-(mc.getBoundingClientRect().bottom+window.scrollY);
- v.style.setProperty("--bwh",Math.max(110,Math.min(420,Math.floor(176+free/z)))+"px");
+ const free=$("tb").offsetTop-22-(mc.getBoundingClientRect().bottom+window.scrollY);
+ v.style.setProperty("--bwh",Math.max(110,Math.min(420,Math.floor(162+free/z)))+"px");
  const ov=D.scrollHeight-window.innerHeight;if(ov>0)v.style.marginBottom=-Math.ceil(ov/z)+"px"}
 function fitSet(){const v=$("v-set");if(v.hidden)return;const ks=[...v.children].filter(e=>!e.classList.contains("hb")),zz=z=>ks.forEach(e=>e.style.zoom=z),lim=()=>$("tb").getBoundingClientRect().top-10,ovf=()=>Math.max(document.documentElement.scrollHeight-window.innerHeight-1,ks[ks.length-1].getBoundingClientRect().bottom-lim());
  zz(1);let z=1;while(z>.4&&ovf()>0){z=Math.round((z-.02)*100)/100;zz(z)}

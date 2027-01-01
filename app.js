@@ -166,7 +166,7 @@ function render(){
  document.querySelectorAll("#tb button").forEach(b=>b.classList.toggle("a",b.dataset.v===(v==="det"?"lists":v)));
  document.querySelectorAll(".tseg button").forEach(b=>b.classList.toggle("a",b.dataset.v===S.theme));if(typeof ntUI==="function"){ntUI();ntBud()}
  $("rtr").value=S.cfg.tr;
- document.documentElement.dataset.blur="on";document.documentElement.dataset.theme=S.theme;applyTr();applyColor();
+ document.documentElement.dataset.blur="on";document.documentElement.dataset.theme=S.theme;{let m=document.querySelector("meta[name=theme-color]");if(!m){m=document.createElement("meta");m.name="theme-color";document.head.appendChild(m)}m.content={dark:"#0C120E",pure:"#000000"}[S.theme]||"#FFFFFF"}applyTr();applyColor();
  if(v==="home")rHome();
  else if(v==="lists")rLists();
  else if(v==="res")rRes();
@@ -181,7 +181,7 @@ $("out").addEventListener("click",e=>{const g=e.target.closest("#cg");if(!g)retu
 const NSUP="Notification" in window;
 function ntToast(t,b){const e=$("ntoast");$("ntt").textContent=t;$("ntb").textContent=b||"";e.classList.add("shw");clearTimeout(ntToast.h);ntToast.h=setTimeout(()=>e.classList.remove("shw"),6500)}
 $("ntoast").addEventListener("click",()=>$("ntoast").classList.remove("shw"));
-async function ntSys(t,b,tag){try{if(!NSUP||Notification.permission!=="granted")return false;const o={body:b,tag,icon:"icon-192.png?v=125"};const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification)await reg.showNotification(t,o);else new Notification(t,o);return true}catch(e){return false}}
+async function ntSys(t,b,tag){try{if(!NSUP||Notification.permission!=="granted")return false;const o={body:b,tag,icon:"icon-192.png?v=126"};const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification)await reg.showNotification(t,o);else new Notification(t,o);return true}catch(e){return false}}
 function notify(t,b,tag){if(document.visibilityState==="visible")ntToast(t,b);else ntSys(t,b,tag)}
 const pendN=L=>L.items.filter(i=>!i.d).length;
 function ntRem(){if(!S.nt.rem)return;const n=Date.now();let ch=0;S.lists.forEach(L=>{if(L.rem&&!L.remDone&&L.rem<=n){L.remDone=true;ch=1;const k=pendN(L);notify("Lembrete: "+L.name,k?k+(k===1?" produto por comprar":" produtos por comprar"):"Hora de ir às compras","rem"+L.id)}});if(ch)save()}
